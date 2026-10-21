@@ -1,0 +1,1779 @@
+<title>Manual de buen código</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Los principios y reglas que conviene que Claude respete cuando escribe código, explicados simple y con ejemplos. Un recurso del programa de Atom.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+  /* Layout: tapa a lo ancho; debajo, índice fijo a la izquierda y una columna de lectura de ~70 caracteres.
+     Marca Atom: crema, tinta, naranja y celeste; Montserrat para todo el texto, JetBrains Mono para el código. */
+  :root {
+    --bg: #fce9e4;
+    --surface: #fff8f6;
+    --surface-2: #f8ddd5;
+    --line: #efc6ba;
+    --fg: #2b2a2a;
+    --fg-2: #5e5553;
+    --accent: #c8573c;
+    --accent-fuerte: #db6f54;
+    --accent-soft: #f6d2c6;
+    --azul: #3f74bb;
+    --azul-soft: #dbe6f4;
+    --ok: #2b7149;
+    --ok-soft: #dcefe3;
+    --bad: #a83c26;
+    --bad-soft: #f8dcd5;
+    --code-bg: #2b2a2a;
+    --code-fg: #fce9e4;
+    --code-k: #f4b9a6;
+    --code-s: #a9c6ec;
+    --code-c: #a1938f;
+    --code-n: #e8c587;
+    --sombra: 0 1px 0 rgba(43, 42, 42, .04), 0 10px 30px -18px rgba(43, 42, 42, .25);
+    --f-texto: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-codigo: "JetBrains Mono", ui-monospace, Consolas, "Courier New", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1b1918; --surface: #252221; --surface-2: #2f2a29; --line: #3e3735;
+      --fg: #f6e6e1; --fg-2: #c6b5b0; --accent: #ee9077; --accent-fuerte: #ee9077; --accent-soft: #4a2c24;
+      --azul: #a3c0ea; --azul-soft: #26303f; --ok: #86cfa2; --ok-soft: #1d3628; --bad: #f2937c; --bad-soft: #43251e;
+      --code-bg: #121010; --code-fg: #f6e6e1; --code-k: #f4b9a6; --code-s: #a9c6ec; --code-c: #8f8380; --code-n: #e8c587;
+      --sombra: 0 1px 0 rgba(0, 0, 0, .3), 0 12px 30px -18px rgba(0, 0, 0, .7);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1b1918; --surface: #252221; --surface-2: #2f2a29; --line: #3e3735;
+    --fg: #f6e6e1; --fg-2: #c6b5b0; --accent: #ee9077; --accent-fuerte: #ee9077; --accent-soft: #4a2c24;
+    --azul: #a3c0ea; --azul-soft: #26303f; --ok: #86cfa2; --ok-soft: #1d3628; --bad: #f2937c; --bad-soft: #43251e;
+    --code-bg: #121010; --code-fg: #f6e6e1; --code-k: #f4b9a6; --code-s: #a9c6ec; --code-c: #8f8380; --code-n: #e8c587;
+    --sombra: 0 1px 0 rgba(0, 0, 0, .3), 0 12px 30px -18px rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-texto); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; border-radius: 6px; }
+  code { font-family: var(--f-codigo); font-size: .88em; background: var(--surface-2); padding: .1em .38em; border-radius: 6px; font-variant-ligatures: none; }
+  strong { font-weight: 700; }
+  .envoltura { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+  /* ---------- tapa ---------- */
+  .tapa { border-bottom: 1px solid var(--line); background: var(--surface); }
+  .tapa .envoltura { max-width: 1240px; margin: 0 auto; padding-block: 44px 40px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; }
+  .marca { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; color: var(--fg); }
+  .logo-svg { width: 92px; height: auto; display: block; }
+  .marca span { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); }
+  h1 { font-size: clamp(40px, 7vw, 76px); line-height: 1; letter-spacing: -.03em; font-weight: 800; margin: 0; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--accent-fuerte); }
+  .bajada { font-size: clamp(18px, 2.2vw, 21px); line-height: 1.5; color: var(--fg-2); margin: 18px 0 0; max-width: 60ch; font-weight: 500; }
+  .datos-tapa { display: flex; flex-direction: column; gap: 10px; min-width: 210px; }
+  .dato { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; }
+  .dato b { display: block; font-size: 30px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .dato span { font-size: 13px; color: var(--fg-2); font-weight: 600; }
+
+  /* ---------- barra de filtros ---------- */
+  .barra { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .barra .envoltura { max-width: 1240px; margin: 0 auto; padding-block: 12px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+  .buscar { position: relative; flex: 1 1 260px; max-width: 420px; }
+  .buscar input { width: 100%; font: inherit; font-size: 15px; font-weight: 500; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px 10px 40px; }
+  .buscar input::placeholder { color: var(--fg-2); }
+  .buscar svg { position: absolute; left: 14px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--fg-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font: inherit; font-size: 14px; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .chip .punto { width: 9px; height: 9px; border-radius: 50%; }
+  .chip[aria-pressed="false"] { opacity: .55; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .mostrando { font-size: 14px; color: var(--fg-2); font-weight: 600; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  /* ---------- cuerpo ---------- */
+  .marco { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; padding-block: 40px 96px; }
+  .indice { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px); overflow: auto; padding-right: 6px; }
+  .indice h2, .indice-movil summary { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); margin: 0 0 10px; }
+  .indice ol, .indice-movil ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .indice a, .indice-movil a { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; align-items: baseline; padding: 6px 10px; border-radius: 10px; color: var(--fg); text-decoration: none; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+  .indice a:hover, .indice-movil a:hover { background: var(--surface); }
+  .indice a.activo { background: var(--accent-soft); }
+  .i-num { font-family: var(--f-codigo); font-size: 12px; color: var(--fg-2); font-weight: 500; }
+  .cuenta { font-size: 12px; font-weight: 700; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .indice-movil { display: none; }
+  .lectura { min-width: 0; max-width: 780px; }
+
+  .guia { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 30px; }
+  .guia h2 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  .guia p { margin: 0; }
+  .niveles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .niveles div { background: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.45; }
+  .niveles b { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+
+  .resumen { margin-bottom: 64px; }
+  .resumen > h2 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 6px; }
+  .resumen > p { margin: 0 0 18px; color: var(--fg-2); }
+  .doce { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; counter-reset: regla; }
+  .doce li { counter-increment: regla; }
+  .doce a { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; color: var(--fg); text-decoration: none; font-weight: 600; font-size: 15.5px; line-height: 1.4; height: 100%; }
+  .doce a::before { content: counter(regla, decimal-leading-zero); font-family: var(--f-codigo); font-size: 13px; color: var(--accent); font-weight: 700; padding-top: 2px; }
+  .doce a:hover { border-color: var(--accent-fuerte); }
+  .doce small { display: block; font-weight: 500; color: var(--fg-2); font-size: 13.5px; margin-top: 3px; }
+
+  .parte { margin-bottom: 72px; }
+  .parte-cab { display: flex; align-items: baseline; gap: 16px; border-bottom: 2px solid var(--fg); padding-bottom: 12px; margin-bottom: 18px; }
+  .parte-num { font-family: var(--f-codigo); font-size: 15px; font-weight: 700; color: var(--accent); }
+  .parte-cab h2 { font-size: clamp(28px, 4vw, 38px); line-height: 1.1; letter-spacing: -.025em; margin: 0; font-weight: 800; text-wrap: balance; }
+  .parte-intro { margin-bottom: 26px; font-size: 18px; color: var(--fg); }
+  .parte-intro p { margin: 0 0 12px; max-width: 68ch; }
+
+  .ficha { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px 26px 22px; margin-bottom: 18px; box-shadow: var(--sombra); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+  .ficha > *, .nota > *, .guia > * { min-width: 0; }
+  .ficha-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+  .ficha h3 { margin: 0; font-size: 23px; line-height: 1.2; letter-spacing: -.015em; font-weight: 800; text-wrap: balance; }
+  .ficha h3 a { color: inherit; text-decoration: none; }
+  .ficha h3 a:hover { color: var(--accent); }
+  .nivel { flex: none; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 4px 10px; margin-top: 3px; }
+  .nivel-esencial { background: var(--accent-soft); color: var(--accent); }
+  .nivel-importante { background: var(--azul-soft); color: var(--azul); }
+  .nivel-avanzado { background: var(--surface-2); color: var(--fg-2); }
+  .punto.esencial { background: var(--accent-fuerte); }
+  .punto.importante { background: var(--azul); }
+  .punto.avanzado { background: var(--fg-2); }
+  .frase { margin: 0; font-size: 19px; line-height: 1.45; font-weight: 600; max-width: 62ch; }
+  .cuerpo p { margin: 0 0 12px; max-width: 68ch; }
+  .cuerpo p:last-child { margin-bottom: 0; }
+  .cuerpo ul, .cuerpo ol { margin: 0 0 12px; padding-left: 22px; max-width: 66ch; }
+  .cuerpo li { margin-bottom: 6px; }
+  .con-claude { background: var(--azul-soft); border-radius: 14px; padding: 14px 16px; }
+  .con-claude p { margin: 4px 0 0; max-width: 66ch; }
+  .rotulo { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--azul); }
+  .regla { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; border: 1.5px dashed var(--line); border-radius: 14px; padding: 12px 14px; }
+  .regla .rotulo { grid-column: 1 / -1; color: var(--accent); }
+  .regla p { margin: 0; font-family: var(--f-codigo); font-size: 14px; line-height: 1.55; }
+  .fuente { margin: 0; font-size: 13.5px; color: var(--fg-2); line-height: 1.5; }
+  .fuente::before { content: "Fuente · "; font-weight: 700; }
+
+  .ejemplos { display: grid; gap: 10px; min-width: 0; }
+  .cod { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: 14px; overflow: hidden; min-width: 0; }
+  .cod-cab { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid rgba(255, 255, 255, .08); font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
+  .cod-tono { text-transform: uppercase; letter-spacing: .1em; }
+  .cod-mal .cod-tono { color: #f2937c; }
+  .cod-bien .cod-tono { color: #86cfa2; }
+  .cod-mal { box-shadow: inset 4px 0 0 #c8573c; }
+  .cod-bien { box-shadow: inset 4px 0 0 #3d8b5f; }
+  .archivo { font-family: var(--f-codigo); font-weight: 500; color: var(--code-c); letter-spacing: 0; }
+  .cod pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--f-codigo); font-size: 13.5px; line-height: 1.6; tab-size: 2; }
+  .cod code { background: none; padding: 0; font-size: inherit; color: inherit; }
+  .tk-k { color: var(--code-k); }
+  .tk-s { color: var(--code-s); }
+  .tk-c { color: var(--code-c); font-style: italic; }
+  .tk-n { color: var(--code-n); }
+  .tk-p { color: var(--code-k); }
+  .copiar { margin-left: auto; font: inherit; font-size: 12.5px; font-weight: 700; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 3px 11px; cursor: pointer; opacity: .85; }
+  .copiar:hover { opacity: 1; }
+  .regla .copiar { color: var(--accent); grid-row: 2; grid-column: 2; }
+
+  .nota { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px 26px 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+  /* diagramas y cajas */
+  .diagrama { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 16px; overflow-x: auto; max-width: 100%; }
+  .diagrama svg { display: block; width: 100%; min-width: 520px; height: auto; }
+  .diagrama figcaption { font-size: 14px; color: var(--fg-2); margin-top: 8px; }
+  .diagrama text { font-family: var(--f-texto); fill: var(--fg); }
+  .d-caja { fill: var(--surface); stroke: var(--fg); stroke-width: 2; }
+  .d-caja-acc { fill: var(--accent-soft); stroke: var(--accent-fuerte); stroke-width: 2.5; }
+  .d-caja-az { fill: var(--azul-soft); stroke: var(--azul); stroke-width: 2; }
+  .d-linea { stroke: var(--fg); stroke-width: 2; fill: none; }
+  .d-linea-acc { stroke: var(--accent-fuerte); stroke-width: 2.5; fill: none; }
+  .d-flecha { fill: var(--fg); }
+  .d-flecha-acc { fill: var(--accent-fuerte); }
+  .d-sub { fill: var(--fg-2) !important; }
+  .tabla-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 520px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+  th { background: var(--surface-2); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+  .aviso { background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; }
+  .aviso p { margin: 0; max-width: 66ch; }
+
+  /* checklists */
+  .listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .lista { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 14px; }
+  .lista h3 { margin: 0 0 10px; font-size: 18px; }
+  .lista label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 6px 0; font-size: 15px; line-height: 1.45; cursor: pointer; border-top: 1px solid var(--line); }
+  .lista label:first-of-type { border-top: none; }
+  .lista input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent-fuerte); }
+  .lista input:checked + span { color: var(--fg-2); text-decoration: line-through; }
+  .reiniciar { font: inherit; font-size: 13px; font-weight: 700; color: var(--fg-2); background: none; border: none; padding: 8px 0 0; cursor: pointer; text-decoration: underline; }
+
+  .glosario { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 6px 20px; margin: 0; }
+  .glosario div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .glosario div:first-child { border-top: none; }
+  .glosario dt { font-weight: 700; }
+  .glosario dd { margin: 0; color: var(--fg); }
+  .fuentes { columns: 2 280px; column-gap: 32px; padding-left: 20px; margin: 0; font-size: 15px; }
+  .fuentes li { break-inside: avoid; margin-bottom: 8px; }
+
+  .vacio { background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; padding: 28px; text-align: center; color: var(--fg-2); font-weight: 600; }
+  .pie { border-top: 1px solid var(--line); }
+  .pie .envoltura { max-width: 1240px; margin: 0 auto; padding-block: 28px 40px; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; color: var(--fg-2); font-size: 14px; }
+
+  @media (max-width: 1080px) {
+    .marco { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .indice { display: none; }
+    .indice-movil { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 26px; }
+    .indice-movil summary { cursor: pointer; margin: 0; }
+    .indice-movil ol { margin-top: 10px; }
+    .lectura { max-width: none; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .guia, .nota { padding: 18px 16px; }
+    .tapa .envoltura { grid-template-columns: minmax(0, 1fr); padding-block: 30px 28px; }
+    .datos-tapa { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+    .dato { flex: 1 1 120px; }
+    .doce, .niveles { grid-template-columns: minmax(0, 1fr); }
+    .ficha { padding: 18px 16px; border-radius: 16px; }
+    .ficha h3 { font-size: 20px; }
+    .frase { font-size: 17px; }
+    .glosario div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .mostrando { margin-left: 0; width: 100%; }
+    .regla { grid-template-columns: minmax(0, 1fr); }
+    .regla .copiar { grid-column: 1; grid-row: auto; justify-self: start; }
+  }
+</style>
+
+<header class="tapa">
+  <div class="envoltura">
+    <div>
+      <div class="marca"><svg xmlns="http://www.w3.org/2000/svg" viewBox="246 463 1158 724" class="logo-svg" role="img" aria-label="Atom ai"><path fill="currentColor" d="M1387.47,681.66c-5.54-10.49-13.11-18.21-22.73-23.16-9.62-4.95-20.45-7.43-32.49-7.43-14.76,0-27.73,3.74-38.9,11.22-5.37,3.6-10.12,7.87-14.26,12.79-3.5-5.29-7.77-9.66-12.84-13.08-10.78-7.28-23.16-10.93-37.15-10.93-12.43,0-23.7,2.96-33.8,8.89-4.13,2.42-7.92,5.37-11.36,8.81v-14.79h-62.65v22.81c-6.12-6.02-13.3-11.11-21.56-15.23-13.99-6.99-30.01-10.49-48.08-10.49s-34.04,3.5-47.93,10.49c-6.05,3.05-11.53,6.61-16.46,10.69v-18.26h-32.63v-35.84h-65.85v35.84h-21.85v43.41l-38.46-87.99h-67.6l-89.16,203.96h69.93l13.66-35.55h77.57l13.66,35.55h71.1l-3.39-7.77c11.47,7.12,26.19,10.68,44.19,10.68,7.77,0,15.2-.68,22.29-2.04,7.09-1.36,13.16-3.5,18.21-6.41l-2.09-6.09c2.21,1.38,4.51,2.68,6.9,3.9,13.89,7.09,29.87,10.64,47.93,10.64s34.09-3.54,48.08-10.64c8.26-4.18,15.44-9.31,21.56-15.35v23.07h65.85v-77.8c0-7.18.92-12.87,2.77-17.05,1.84-4.18,4.32-7.23,7.43-9.18,3.1-1.94,6.6-2.91,10.49-2.91,5.63,0,10,2.09,13.11,6.26,3.1,4.18,4.66,11.22,4.66,21.12v79.55h65.85v-77.8c0-7.18.92-12.87,2.77-17.05,1.84-4.18,4.32-7.23,7.43-9.18,3.11-1.94,6.6-2.91,10.49-2.91,5.25,0,9.52,2.09,12.82,6.26,3.3,4.18,4.95,11.22,4.95,21.12v79.55h65.85v-90.91c0-16.7-2.77-30.3-8.3-40.79ZM774.34,728.28l19.75-51.37,19.75,51.37h-39.49ZM868.97,702.05h19.81v45.33l-19.81-45.33ZM954.64,751.01v-48.95h10.37c-3.99,9.57-6,20.05-6,31.47s2.17,22.78,6.51,32.67c-2.67-.51-4.98-1.78-6.94-3.82-2.62-2.72-3.93-6.51-3.93-11.36ZM1074.1,750.86c-2.33,4.76-5.44,8.3-9.32,10.63-3.89,2.33-8.26,3.5-13.11,3.5s-9.23-1.17-13.11-3.5c-3.89-2.33-6.99-5.87-9.32-10.63-2.33-4.76-3.5-10.54-3.5-17.34s1.17-12.77,3.5-17.34c2.33-4.56,5.44-8.01,9.32-10.34,3.88-2.33,8.25-3.5,13.11-3.5s9.22,1.17,13.11,3.5c3.88,2.33,6.99,5.78,9.32,10.34,2.33,4.57,3.5,10.34,3.5,17.34s-1.17,12.58-3.5,17.34Z"/><path fill="currentColor" d="M839.61,878.67c7.18,6.41,16.8,9.62,28.85,9.62s21.66-3.25,28.85-9.76c7.18-6.51,10.78-14.81,10.78-24.91,0-9.51-3.6-17.29-10.78-23.31-7.19-6.02-16.81-9.03-28.85-9.03s-21.66,3.21-28.85,9.62c-7.19,6.41-10.78,14.38-10.78,23.89s3.59,17.48,10.78,23.89Z"/><path fill="currentColor" d="M835.53,923.91c-2.23-2.69-4.7-5.15-7.43-7.36-15.06-12.24-36.28-18.36-63.67-18.36-12.43,0-25.16,1.56-38.17,4.66-13.02,3.11-24.18,7.58-33.51,13.4l20.98,43.41c5.25-3.88,11.56-6.94,18.94-9.18,7.38-2.23,14.66-3.35,21.85-3.35,10.68,0,18.4,2.04,23.16,6.12,3.62,3.1,5.86,7.29,6.72,12.53h-26.39c-16.51,0-30.16,1.85-40.94,5.54-10.78,3.69-18.79,9.13-24.04,16.32-5.25,7.19-7.87,15.93-7.87,26.22,0,9.13,2.23,17.44,6.7,24.91,4.47,7.48,11.07,13.45,19.81,17.92,8.74,4.47,19.62,6.7,32.63,6.7,13.79,0,24.77-2.91,32.93-8.74,5.25-3.75,9.32-8.75,12.24-14.98v20.81h111.89v-159.38h-65.85v22.81ZM776.53,1020.13c-3.79,2.43-7.92,3.64-12.38,3.64-4.86,0-8.7-1.21-11.51-3.64-2.82-2.43-4.22-5.49-4.22-9.18,0-4.47,1.6-7.82,4.81-10.05,3.21-2.23,8.3-3.35,15.3-3.35h16.32v11.07c-1.75,5.25-4.52,9.08-8.3,11.51Z"/><path fill="#87abdb" d="M855.09,725.84c-1.17,1.48-2.37,2.97-3.6,4.46,10.81-12.42,19.6-24.86,26.16-37.01-7.25,12.43-15.73,23.97-22.56,32.55Z"/><path fill="#87abdb" d="M891.05,620.74c-11.65-12.03-31.11-15.37-49.07-15.37-5.36,0-10.57.3-15.42.75-1,.09-1.99.2-2.98.29-8.4,1.01-16.81,2.02-25.21,3.04,10.02-.04,20.05-.08,30.08-.11,1.93,4.59,3.85,9.17,5.79,13.76,5.43-.59,19.68-1.68,32.52,3.13,9.56,3.59,12.78,8.37,13.62,9.68.95,1.49,1.68,3.12,2.19,4.88,4.72,16.16-8.08,44.93-35.14,78.94-33.73,42.42-83.28,87.74-147.24,134.71-1.09.79-2.31,1.74-3.58,2.73-.4.32-.83.64-1.24.97,5.54-36.8,9.22-76.3,10.95-117.52.13-3.12.14-6.04.15-8.84,0,0,.63-12.89,3.19-23.79,2.76-11.79,12.67-30.99,30.41-50.91,5.08-11.64,10.15-23.28,15.23-34.92-1.94.59-3.88,1.17-5.82,1.76-4.61,1.53-9.28,3.14-13.86,4.76-7.23,2.58-14.46,5.43-21.45,8.2-3.47,1.37-7.03,2.77-10.57,4.14-2.73-30.59-7.77-68.73-20.77-104.07-5.34-14.51-14.64-34.77-28.6-48.82-15.82-15.93-34.59-20.61-54.32-13.54-18.12,6.49-36.25,23.19-53.85,49.62-14.99,22.5-26.77,47.84-34.01,65.15-12.1,28.9-22.67,61.14-31.47,95.9-15.38-3.84-44.47-8.84-55.89,14.72-7.36,15.19-5.82,35.97,4.74,63.52,3.95,10.31,8.9,20.2,13.08,28.13-37.19,27.98-84.33,65.34-124.93,109.18-28.93,31.23-63.39,75.6-63.38,109.57.01,12.97,4.58,23.2,13.58,30.45,10.22,8.2,25.99,12.29,46.9,12.14,17.43-.12,34.63-3.12,45.98-5.61,31.34-6.88,61.99-18.32,90.9-29.81,2.86,27.73,7.86,62.28,19.81,94.96,14.71,40.23,33.18,55.8,46.08,61.78,6.16,2.85,12.56,4.28,19.17,4.28,5.86,0,11.88-1.12,18.02-3.38,42.01-15.46,73.95-80.63,89.26-118.1,5.44-13.34,10.51-27.47,15.43-43.06.28.13.56.27.84.4,14.49,6.99,29.48,14.23,45.56,16.76,16.47,2.59,28.35-.16,35.29-8.17,12.54-14.46,4.65-42.45-.02-58.41-1.88-6.41-3.91-11.53-5.36-14.91-2.39.43-5.28,1.16-8.43,2.38-3.27,1.27-5.97,2.75-8.07,4.1,2,5.16,3.53,9.46,4.55,12.43,0,0,9.72,28.38,5.36,40.55-.62,1.73-1.84,2.95-3.83,3.83-6.87,3.04-19.44.61-25.78-1.99-11.24-4.61-23.78-24.23-25.3-36.06-1.16-9.06,3.05-25.45,6.43-38.61,1.23-4.78,2.39-9.28,3.2-13.05,1.48-6.91,2.94-14.23,4.48-22.48,1.37,2.12,2.75,4.27,4.12,6.45,1.43,2.27,2.84,4.52,4.22,6.76,2.71-1.49,5.72-2.99,9.02-4.42,2.53-1.09,4.97-2.03,7.28-2.83-3.71-5.87-7.45-11.75-11.23-17.65-2.06-3.21-4.11-6.41-6.17-9.59,47.26-37.34,93.55-76.54,137.64-116.59,50.53-45.9,64.67-83.73,67.63-107.38,1.83-14.57-1.42-26.27-9.68-34.8ZM520.43,616.11c9.33-25.36,20.6-50.44,34.67-73.35,11.36-18.47,34.02-49.98,58.2-53.4,9.51-1.35,18.29,1.78,26.85,9.56,30.49,27.75,41.45,100.78,44.74,130.89l.09.81c.63,5.82,1.28,11.8,1.42,17.55-47.1,20.97-92.98,44.99-136.45,71.44-16.87-11.11-33.72-21.54-52.63-28.5,6.37-24,13.77-49.63,23.11-75ZM487.46,732.09c.46-1.99.86-3.74,1.15-5.11.83-3.82,1.73-7.7,2.61-11.47.51-2.16,1.03-4.37,1.53-6.58,7.68,3.49,15.4,7.15,23.01,10.91,4.72,2.33,15.43,7.62,17.62,9.87-2.02,2.11-10.48,7.05-23.86,14.85l-.15.1c-12.14,7.08-22.74,13.26-26.34,13.71-.02-.12-.03-.25-.06-.41-.45-4.5,2.75-18.4,4.47-25.86ZM487.29,783.93c4.65-7.76,28.23-22.29,39.57-29.27,2.25-1.39,4.25-2.62,5.87-3.64,5.11-3.23,10.36-6.49,15.97-9.91,12.53,9.13,24.62,18.91,36.17,29.27,11.55,10.37,22.57,21.32,33,32.8,8.37,9.21,16.45,18.87,24.02,28.74,8.37,10.88,11.81,24.87,9.48,38.38-2.37,13.66-10.09,25.33-21.74,32.83-16.71,10.78-33.55,21.01-50.11,30.42-.11-.09-.22-.18-.34-.29-11.93-10.1-24.77-23.59-35.88-35.44-18.18-19.43-56.03-59.84-60.23-87.45-1.13-7.45.28-19.85,4.21-26.42ZM450.91,860.18c-.86,10.36-1.48,21.01-2.08,31.3-.89,15.28-1.82,31.08-3.55,46.18-4.09,35.67-21.57,54.77-48.47,74.03l-1.81,1.31c-5.61,4.04-14.99,10.8-20.17,12.47-17.61,5.67-49.48,10.99-68.85,9.87-17.8-1.03-28.7-6.21-32.41-15.39-4.67-11.54,1-30.6,16.38-55.1,14.3-22.77,32.69-43.5,39.94-51.36,37.6-40.75,80.34-75.23,121.27-106.41l4.65,7.77c-2.08,16.74-3.71,30.96-4.91,45.34ZM461.72,773.84c-.22,1.36-.45,2.73-.66,4.1l-4,3.04c-5-9.09-9.3-18.55-12.55-27.62-7.48-20.89-8.67-38.37-3.18-46.76,2.76-4.21,7.29-6.46,13.84-6.9,3.28-.22,7.31.05,11.95.8,1.4.23,5.91,1.25,9.06,2.11l-9.75,43.05.03.66c.09,1.84-.36,3.71-.88,5.86-.25,1.07-.52,2.16-.74,3.33-1.13,6.11-2.14,12.31-3.12,18.32ZM467.02,991.74l-.76-9.98c-2.09-47.4-.49-95.98,4.75-144.63,14.55,20.19,27.45,36.7,40.11,51.35,15.02,17.36,32.21,35.21,52.44,54.41-31.99,18.17-64.41,34.57-96.54,48.86ZM621.35,1057.77c-1.97,15.3-12.29,32.75-19.83,45.48-28.19,47.63-50.88,56.41-61.91,57.41-10.92.98-20.96-4.01-30.72-15.28-15.18-17.51-31.81-60.63-28.86-84.11,2.52-20.18,16.57-46.29,28.49-60.62,12.2-14.64,30.21-24.15,47.62-33.34,7.17-3.79,14.56-7.68,21.49-11.91.15.14.3.26.45.38,2.69,2.23,5.18,4.66,7.81,7.23,1.72,1.68,3.49,3.42,5.32,5.08,1.66,1.51,3.42,2.94,5.12,4.31,2.51,2.03,4.88,3.95,6.93,6.1,12.52,13.19,19.37,34.88,19.37,60.08,0,6.2-.41,12.63-1.26,19.19ZM649.01,987.69c-16.02-9.99-32.27-21.93-48.37-35.55l-.66-.55c-2.2-1.86-4.44-3.75-6.58-5.71l39.22-23.62,38.29-25.28c-6.28,33.3-13.48,63.14-21.9,90.72ZM679.32,846.11s-.01.09-.01.14c-3.89-4.42-7.78-8.84-11.58-13.17-11.02-12.57-22.41-25.55-34.01-38.07-3.91-4.22-8.07-8.43-12.1-12.5-7.15-7.22-14.53-14.7-20.73-22.43-13.29-16.59-12.71-29.01,2.19-45.84,8.31-9.38,14.55-12.88,26.74-19.3,18.31-9.64,37.77-18.94,57.96-27.71v.13c.03,1.68.08,3.34.15,5.02,2.56,56.75-.34,115.21-8.62,173.73ZM851.49,730.3c1.23-1.49,2.43-2.98,3.6-4.46,6.83-8.58,15.32-20.11,22.56-32.55-6.56,12.15-15.35,24.59-26.16,37.01Z"/></svg><span>Programa · Claude Code</span></div>
+      <h1>Manual de <em>buen código</em></h1>
+      <p class="bajada">Lo que conviene que Claude respete cuando escribe código: los principios que usan los equipos que programan bien, bajados a reglas concretas, con ejemplos y listo para pegar en tu CLAUDE.md.</p>
+    </div>
+    <div class="datos-tapa">
+      <div class="dato"><b>71</b><span>conceptos</span></div>
+      <div class="dato"><b>16</b><span>partes</span></div>
+      <div class="dato"><b>1</b><span>bloque para tu CLAUDE.md</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="barra">
+  <div class="envoltura">
+    <label class="buscar" for="buscar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="buscar" type="search" placeholder="Buscar un concepto: webhook, nombres, tests…" autocomplete="off">
+    </label>
+    <div class="chips" role="group" aria-label="Filtrar por nivel">
+      <button class="chip" type="button" data-nivel="esencial" aria-pressed="true"><span class="punto esencial"></span>Esencial</button>
+      <button class="chip" type="button" data-nivel="importante" aria-pressed="true"><span class="punto importante"></span>Importante</button>
+      <button class="chip" type="button" data-nivel="avanzado" aria-pressed="true"><span class="punto avanzado"></span>Avanzado</button>
+    </div>
+    <span class="mostrando" id="mostrando" aria-live="polite">71 de 71 conceptos</span>
+  </div>
+</div>
+
+<div class="envoltura">
+  <div class="marco">
+    <nav class="indice" aria-label="Índice">
+      <h2>Índice</h2>
+      <ol>
+<li><a href="#por-que" data-ir="por-que"><span class="i-num">01</span><span class="i-tit">Por qué importa</span><span class="cuenta" data-cuenta="por-que">3</span></a></li>
+<li><a href="#entender" data-ir="entender"><span class="i-num">02</span><span class="i-tit">Código que se entiende</span><span class="cuenta" data-cuenta="entender">8</span></a></li>
+<li><a href="#lugar" data-ir="lugar"><span class="i-num">03</span><span class="i-tit">Cada cosa en su lugar</span><span class="cuenta" data-cuenta="lugar">6</span></a></li>
+<li><a href="#solid" data-ir="solid"><span class="i-num">04</span><span class="i-tit">SOLID</span><span class="cuenta" data-cuenta="solid">5</span></a></li>
+<li><a href="#de-mas" data-ir="de-mas"><span class="i-num">05</span><span class="i-tit">Nada de más</span><span class="cuenta" data-cuenta="de-mas">4</span></a></li>
+<li><a href="#no-rompa" data-ir="no-rompa"><span class="i-num">06</span><span class="i-tit">Que no se rompa</span><span class="cuenta" data-cuenta="no-rompa">9</span></a></li>
+<li><a href="#seguridad" data-ir="seguridad"><span class="i-num">07</span><span class="i-tit">Seguridad básica</span><span class="cuenta" data-cuenta="seguridad">8</span></a></li>
+<li><a href="#webhooks" data-ir="webhooks"><span class="i-num">08</span><span class="i-tit">Webhooks y pagos</span><span class="cuenta" data-cuenta="webhooks">4</span></a></li>
+<li><a href="#probar" data-ir="probar"><span class="i-num">09</span><span class="i-tit">Probar</span><span class="cuenta" data-cuenta="probar">6</span></a></li>
+<li><a href="#cambiar" data-ir="cambiar"><span class="i-num">10</span><span class="i-tit">Cambiar sin romper</span><span class="cuenta" data-cuenta="cambiar">4</span></a></li>
+<li><a href="#automatico" data-ir="automatico"><span class="i-num">11</span><span class="i-tit">Que lo haga la máquina</span><span class="cuenta" data-cuenta="automatico">3</span></a></li>
+<li><a href="#con-claude" data-ir="con-claude"><span class="i-num">12</span><span class="i-tit">Trabajar con Claude</span><span class="cuenta" data-cuenta="con-claude">8</span></a></li>
+<li><a href="#pedirselo" data-ir="pedirselo"><span class="i-num">13</span><span class="i-tit">Cómo se lo pedís</span><span class="cuenta" data-cuenta="pedirselo">3</span></a></li>
+<li><a href="#listas" data-ir="listas"><span class="i-num">14</span><span class="i-tit">Listas de control</span></a></li>
+<li><a href="#glosario" data-ir="glosario"><span class="i-num">15</span><span class="i-tit">Glosario</span></a></li>
+<li><a href="#fuentes" data-ir="fuentes"><span class="i-num">16</span><span class="i-tit">Fuentes</span></a></li>
+      </ol>
+    </nav>
+
+    <main class="lectura">
+      <details class="indice-movil">
+        <summary>Índice</summary>
+        <ol>
+<li><a href="#por-que" data-ir="por-que"><span class="i-num">01</span><span class="i-tit">Por qué importa</span><span class="cuenta" data-cuenta="por-que">3</span></a></li>
+<li><a href="#entender" data-ir="entender"><span class="i-num">02</span><span class="i-tit">Código que se entiende</span><span class="cuenta" data-cuenta="entender">8</span></a></li>
+<li><a href="#lugar" data-ir="lugar"><span class="i-num">03</span><span class="i-tit">Cada cosa en su lugar</span><span class="cuenta" data-cuenta="lugar">6</span></a></li>
+<li><a href="#solid" data-ir="solid"><span class="i-num">04</span><span class="i-tit">SOLID</span><span class="cuenta" data-cuenta="solid">5</span></a></li>
+<li><a href="#de-mas" data-ir="de-mas"><span class="i-num">05</span><span class="i-tit">Nada de más</span><span class="cuenta" data-cuenta="de-mas">4</span></a></li>
+<li><a href="#no-rompa" data-ir="no-rompa"><span class="i-num">06</span><span class="i-tit">Que no se rompa</span><span class="cuenta" data-cuenta="no-rompa">9</span></a></li>
+<li><a href="#seguridad" data-ir="seguridad"><span class="i-num">07</span><span class="i-tit">Seguridad básica</span><span class="cuenta" data-cuenta="seguridad">8</span></a></li>
+<li><a href="#webhooks" data-ir="webhooks"><span class="i-num">08</span><span class="i-tit">Webhooks y pagos</span><span class="cuenta" data-cuenta="webhooks">4</span></a></li>
+<li><a href="#probar" data-ir="probar"><span class="i-num">09</span><span class="i-tit">Probar</span><span class="cuenta" data-cuenta="probar">6</span></a></li>
+<li><a href="#cambiar" data-ir="cambiar"><span class="i-num">10</span><span class="i-tit">Cambiar sin romper</span><span class="cuenta" data-cuenta="cambiar">4</span></a></li>
+<li><a href="#automatico" data-ir="automatico"><span class="i-num">11</span><span class="i-tit">Que lo haga la máquina</span><span class="cuenta" data-cuenta="automatico">3</span></a></li>
+<li><a href="#con-claude" data-ir="con-claude"><span class="i-num">12</span><span class="i-tit">Trabajar con Claude</span><span class="cuenta" data-cuenta="con-claude">8</span></a></li>
+<li><a href="#pedirselo" data-ir="pedirselo"><span class="i-num">13</span><span class="i-tit">Cómo se lo pedís</span><span class="cuenta" data-cuenta="pedirselo">3</span></a></li>
+<li><a href="#listas" data-ir="listas"><span class="i-num">14</span><span class="i-tit">Listas de control</span></a></li>
+<li><a href="#glosario" data-ir="glosario"><span class="i-num">15</span><span class="i-tit">Glosario</span></a></li>
+<li><a href="#fuentes" data-ir="fuentes"><span class="i-num">16</span><span class="i-tit">Fuentes</span></a></li>
+        </ol>
+      </details>
+
+      <section class="guia" aria-labelledby="como-usar">
+        <h2 id="como-usar">Cómo usar este manual</h2>
+        <p>No hace falta leerlo de corrido. Cada concepto es una ficha con lo mismo: qué es, por qué importa cuando el código lo escribe Claude, un ejemplo de cómo sí y cómo no, y la regla lista para copiar a tu CLAUDE.md. Arriba podés buscar y filtrar por nivel.</p>
+        <div class="niveles">
+          <div><b><span class="punto esencial" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span>Esencial</b>Lo tiene que saber cualquiera que le pida código a Claude, aunque no programe.</div>
+          <div><b><span class="punto importante" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span>Importante</b>Para cuando el proyecto ya tiene usuarios, cobra o crece.</div>
+          <div><b><span class="punto avanzado" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span>Avanzado</b>Para el que quiere entender el porqué de fondo.</div>
+        </div>
+        <p>Si no tenés tiempo: leé las doce reglas de abajo, copiá <a href="#bloque-claude-md">el bloque para tu CLAUDE.md</a> y usá <a href="#listas">las listas de control</a> antes de aceptar un cambio.</p>
+      </section>
+
+
+<section class="resumen" id="resumen" aria-labelledby="resumen-titulo">
+  <h2 id="resumen-titulo">Las doce reglas, en una pantalla</h2>
+  <p>Si te quedás solo con esto, ya tenés la mayor parte. Cada una te lleva a su ficha.</p>
+  <ol class="doce">
+<li><a href="#comprobar"><span>Que Claude pueda comprobar lo que hizo<small>Tests o un chequeo que pueda correr. Es lo que más cambia el resultado.</small></span></a></li>
+<li><a href="#reglas-concretas"><span>Reglas concretas en el CLAUDE.md<small>"Escribí código limpio" no cambia nada; "nada de any" sí.</small></span></a></li>
+<li><a href="#explorar-planear"><span>Planear antes de codear<small>Primero que lea y proponga; después que escriba.</small></span></a></li>
+<li><a href="#nombres"><span>Nombres que dicen qué son<small>calcularTotalConIva y no calc.</small></span></a></li>
+<li><a href="#separar"><span>Cada cosa en su lugar<small>La pantalla no calcula precios; el cálculo no sabe de pantallas.</small></span></a></li>
+<li><a href="#dry"><span>Cada regla del negocio en un solo lugar<small>Y que Claude busque antes de crear.</small></span></a></li>
+<li><a href="#yagni"><span>Nada que no pediste<small>Ni opciones, ni capas, ni librerías por las dudas.</small></span></a></li>
+<li><a href="#validar"><span>Validar todo lo que entra de afuera<small>Formularios, webhooks y respuestas de otras APIs.</small></span></a></li>
+<li><a href="#no-confiar"><span>No confiar en el front<small>Los permisos se chequean en el servidor y en la base.</small></span></a></li>
+<li><a href="#idempotencia"><span>Webhooks: verificar la firma y procesar una sola vez<small>El mismo aviso de pago puede llegar dos veces.</small></span></a></li>
+<li><a href="#plata"><span>Plata en centavos, fechas en UTC<small>Dos errores que aparecen en casi todas las apps.</small></span></a></li>
+<li><a href="#cambios-chicos"><span>Cambios chicos y revisados<small>Una cosa por vez, en una rama, con el diff leído.</small></span></a></li>
+  </ol>
+</section>
+
+
+      <p class="vacio" id="vacio" hidden>No hay conceptos que coincidan. Probá con otra palabra o prendé los tres niveles.</p>
+
+<section class="parte" id="por-que" data-parte>
+<header class="parte-cab"><span class="parte-num">01</span><h2>¿Para qué, si el código lo escribe Claude?</h2></header>
+<div class="parte-intro">
+<p>Claude escribe código que anda. El problema aparece después: el proyecto crece, le vas pidiendo cosas, y si el código está desordenado, cada cambio rompe algo en otro lado. Estas tres razones explican por qué el orden importa aunque vos no escribas ni una línea.</p>
+</div>
+<article class="ficha" id="lo-revisas" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#lo-revisas">Lo vas a tener que revisar vos</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Cada cambio de Claude pasa por tus ojos antes de llegar a los usuarios.</p>
+<div class="cuerpo">
+<p>Como vimos en el video de Git, los cambios entran por un pull request, y alguien tiene que entender qué hizo Claude antes de aceptarlo. Si el código es claro, eso se lee en un par de minutos. Si está enredado, lo terminás aceptando sin entenderlo, que es la forma más rápida de publicar un error.</p>
+</div>
+</article>
+<article class="ficha" id="no-se-acuerda" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#no-se-acuerda">Claude no se acuerda de tu proyecto</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">En cada sesión lo vuelve a leer desde cero, y lo que lee ocupa lugar.</p>
+<div class="cuerpo">
+<p>Cada sesión de Claude Code arranca con el contexto vacío. Para hacer un cambio, Claude tiene que leer el código que va a tocar. Si está ordenado, encuentra rápido dónde va el cambio y toca poco. Si está todo mezclado, tiene que leer mucho más, se le llena el contexto, y ahí empieza a olvidarse de instrucciones y a equivocarse más.</p>
+</div>
+<p class="fuente"><a href="https://code.claude.com/docs/en/best-practices">Best practices de Claude Code</a>: "When the context window is getting full, Claude may start forgetting earlier instructions or making more mistakes."</p>
+</article>
+<article class="ficha" id="criterios" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#criterios">Si no le das criterios, los decide él cada vez</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Hoy hace algo de una forma y mañana lo mismo de otra.</p>
+<div class="cuerpo">
+<p>Claude conoce todas las formas razonables de resolver un problema. Si no le decís cuál querés, elige una distinta según el día, el pedido y lo que tenga a mano. Así el proyecto termina con tres maneras de manejar errores y dos de llamar a la base. Por eso conviene dejar los criterios escritos, como reglas concretas, en el CLAUDE.md. Al final del manual tenés el bloque listo.</p>
+</div>
+</article>
+</section>
+<section class="parte" id="entender" data-parte>
+<header class="parte-cab"><span class="parte-num">02</span><h2>Código que se entiende</h2></header>
+<div class="parte-intro">
+<p>La mayor parte de estas ideas viene de <em>Clean Code</em>, el libro de Robert C. Martin (2008). No hace falta leerlo: lo que importa para trabajar con Claude está acá, bajado a reglas.</p>
+</div>
+<article class="ficha" id="leer-mas" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#leer-mas">El código se lee mucho más de lo que se escribe</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Por cada vez que alguien escribe una línea, la leen decenas de veces.</p>
+<div class="cuerpo">
+<p>Esa es la idea de fondo de todo este capítulo. Martin calcula que se pasa más de diez veces más tiempo leyendo código que escribiéndolo. Con Claude la cuenta es todavía más desigual: escribir le lleva segundos, pero vos lo leés para revisarlo y Claude lo relee en cada sesión. Así que ante la duda, gana la versión más fácil de leer, aunque sea un poco más larga.</p>
+</div>
+<p class="fuente">Robert C. Martin, <em>Clean Code</em> (2008), capítulo 1.</p>
+</article>
+<article class="ficha" id="nombres" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#nombres">Nombres que dicen qué son</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Si tenés que leer la función entera para saber qué hace, el nombre está mal.</p>
+<div class="cuerpo">
+<p>Un buen nombre dice qué es o qué hace, en el idioma del negocio: <code>clientesConDeuda</code>, <code>calcularTotalConIva</code>, <code>enviarRecordatorioDeTurno</code>. Nada de abreviaturas (<code>calc</code>, <code>tmp</code>, <code>d</code>) ni de nombres genéricos (<code>data</code>, <code>info</code>, <code>manager</code>). Las funciones van con un verbo; los booleanos, como pregunta: <code>estaPagado</code>, <code>tienePermiso</code>.</p>
+<p>Un detalle que suma mucho: que el mismo concepto tenga siempre el mismo nombre. Si en un lado es "cliente", en otro "usuario" y en otro "cuenta", Claude va a pensar que son tres cosas distintas.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Claude busca en el proyecto por nombre. Si las cosas se llaman como lo que son, encuentra lo que ya existe en vez de escribirlo de nuevo.</p></div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">function</span> calc(d: any[]) {
+  <span class="tk-k">let</span> t = <span class="tk-n">0</span>;
+  <span class="tk-k">for</span> (<span class="tk-k">const</span> x <span class="tk-k">of</span> d) t += x.p * <span class="tk-n">1.21</span>;
+  <span class="tk-k">return</span> t;
+}</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">const</span> IVA = <span class="tk-n">0.21</span>;
+
+<span class="tk-k">function</span> calcularTotalConIva(items: ItemFactura[]): number {
+  <span class="tk-k">const</span> subtotal = items.reduce((suma, item) =&gt; suma + item.precio, <span class="tk-n">0</span>);
+  <span class="tk-k">return</span> subtotal * (<span class="tk-n">1</span> + IVA);
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Usá nombres que digan qué son, en el idioma del negocio. Nada de abreviaturas (calc, tmp, d) ni nombres genéricos (data, info). Un mismo concepto se llama igual en todo el proyecto.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Robert C. Martin, <em>Clean Code</em>, capítulo 2: "Meaningful Names".</p>
+</article>
+<article class="ficha" id="funciones-chicas" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#funciones-chicas">Funciones chicas que hacen una sola cosa</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Si para describir una función necesitás decir "y", son dos funciones.</p>
+<div class="cuerpo">
+<p>"Valida el formulario, guarda en la base y manda el mail" son tres cosas, así que son tres funciones, y una cuarta que las llama en orden. Cada una se entiende sola, se prueba sola y se cambia sin miedo de romper las otras. Una prueba rápida: si no le encontrás un nombre corto y claro, probablemente está haciendo demasiado.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">async</span> <span class="tk-k">function</span> registrar(form: FormData) {
+  <span class="tk-k">const</span> email = String(form.get(<span class="tk-s">&quot;email&quot;</span>));
+  <span class="tk-k">if</span> (!email.includes(<span class="tk-s">&quot;@&quot;</span>)) <span class="tk-k">throw</span> <span class="tk-k">new</span> Error(<span class="tk-s">&quot;mail inválido&quot;</span>);
+  <span class="tk-k">const</span> { data } = <span class="tk-k">await</span> supabase.<span class="tk-k">from</span>(<span class="tk-s">&quot;clientes&quot;</span>).insert({ email }).select().single();
+  <span class="tk-k">await</span> resend.emails.send({ to: email, subject: <span class="tk-s">&quot;Bienvenido&quot;</span>, html: <span class="tk-s">&quot;&lt;p&gt;Hola&lt;/p&gt;&quot;</span> });
+  <span class="tk-k">return</span> data;
+}</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">async</span> <span class="tk-k">function</span> registrarCliente(form: FormData) {
+  <span class="tk-k">const</span> datos = validarAlta(form);
+  <span class="tk-k">const</span> cliente = <span class="tk-k">await</span> guardarCliente(datos);
+  <span class="tk-k">await</span> enviarBienvenida(cliente);
+  <span class="tk-k">return</span> cliente;
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Cada función hace una sola cosa. Si valida, guarda y avisa, son tres funciones y una que las llama.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Robert C. Martin, <em>Clean Code</em>, capítulo 3: "Functions".</p>
+</article>
+<article class="ficha" id="salir-temprano" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#salir-temprano">Salir temprano en vez de anidar</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Primero los casos que cortan, después el camino feliz, sin escaleras de if.</p>
+<div class="cuerpo">
+<p>Cuando una función tiene <code>if</code> adentro de <code>if</code> adentro de <code>if</code>, hay que leerla entera para saber qué pasa en cada caso. Si en cambio resolvés arriba de todo lo que corta (no hay usuario, no tiene permiso, el dato es inválido) y salís, lo que queda abajo es el caso normal, sin sangría. A esto se le dice usar cláusulas de guarda.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">function</span> puedeCancelar(turno: Turno, usuario: Usuario | <span class="tk-k">null</span>) {
+  <span class="tk-k">if</span> (usuario) {
+    <span class="tk-k">if</span> (turno.pacienteId === usuario.id) {
+      <span class="tk-k">if</span> (turno.estado === <span class="tk-s">&quot;confirmado&quot;</span>) {
+        <span class="tk-k">return</span> horasHasta(turno.fecha) &gt;= <span class="tk-n">24</span>;
+      }
+    }
+  }
+  <span class="tk-k">return</span> <span class="tk-k">false</span>;
+}</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">function</span> puedeCancelar(turno: Turno, usuario: Usuario | <span class="tk-k">null</span>) {
+  <span class="tk-k">if</span> (!usuario) <span class="tk-k">return</span> <span class="tk-k">false</span>;
+  <span class="tk-k">if</span> (turno.pacienteId !== usuario.id) <span class="tk-k">return</span> <span class="tk-k">false</span>;
+  <span class="tk-k">if</span> (turno.estado !== <span class="tk-s">&quot;confirmado&quot;</span>) <span class="tk-k">return</span> <span class="tk-k">false</span>;
+  <span class="tk-k">return</span> horasHasta(turno.fecha) &gt;= HORAS_MINIMAS_PARA_CANCELAR;
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Resolvé primero los casos que cortan y salí (return temprano). Evitá más de dos niveles de if anidados.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Martin Fowler, <em>Refactoring</em> (2.ª ed., 2018): "Replace Nested Conditional with Guard Clauses".</p>
+</article>
+<article class="ficha" id="numeros-magicos" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#numeros-magicos">Nada de números mágicos</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Un 24, un 0.21 o un 3 suelto en el código no le dice nada a nadie.</p>
+<div class="cuerpo">
+<p>Los valores que significan algo van en una constante con nombre: <code>HORAS_MINIMAS_PARA_CANCELAR = 24</code>, <code>IVA = 0.21</code>, <code>INTENTOS_MAXIMOS = 3</code>. Así se entiende qué son, y cuando cambian se tocan en un solo lugar. Si dependen del cliente o del entorno (un precio, un límite), mejor en la base o en la configuración que en el código.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">if</span> (intentos &gt; <span class="tk-n">3</span>) bloquear(usuario);
+<span class="tk-k">const</span> total = subtotal * <span class="tk-n">1.21</span>;</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">const</span> INTENTOS_MAXIMOS = <span class="tk-n">3</span>;
+<span class="tk-k">const</span> IVA = <span class="tk-n">0.21</span>;
+
+<span class="tk-k">if</span> (intentos &gt; INTENTOS_MAXIMOS) bloquear(usuario);
+<span class="tk-k">const</span> total = subtotal * (<span class="tk-n">1</span> + IVA);</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Los valores con significado van en constantes con nombre (IVA, INTENTOS_MAXIMOS), no sueltos en el código.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Martin Fowler, <em>Refactoring</em>: "Replace Magic Literal".</p>
+</article>
+<article class="ficha" id="comentarios" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#comentarios">Comentarios para el porqué, no para el qué</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Si hace falta un comentario para entender qué hace el código, el código está mal escrito.</p>
+<div class="cuerpo">
+<p>Lo que hace el código lo tiene que decir el código: con nombres claros y funciones chicas. El comentario sirve para lo que el código no puede decir: por qué se hizo así, qué se probó y no anduvo, qué regla del negocio o qué limitación de otra herramienta obliga a hacerlo de esa manera.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Claude tiende a comentar cada línea ("// incrementa el contador"). Pedile que no lo haga: esos comentarios envejecen mal y se quedan mintiendo cuando el código cambia.</p></div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-c">// suma 1 al contador</span>
+contador++;
+<span class="tk-c">// espera 22 segundos</span>
+<span class="tk-k">await</span> esperar(<span class="tk-n">22000</span>);</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code>contador++;
+
+<span class="tk-c">// Mercado Pago da 22 segundos para responder un webhook;</span>
+<span class="tk-c">// si no contestamos a tiempo, lo reintenta cada 15 minutos.</span>
+<span class="tk-k">const</span> LIMITE_RESPUESTA_MS = <span class="tk-n">22_000</span>;</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Los comentarios explican por qué, no qué. No comentes lo que el código ya dice.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Robert C. Martin, <em>Clean Code</em>, capítulo 4: "Comments".</p>
+</article>
+<article class="ficha" id="consistencia" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#consistencia">Consistencia: una sola forma de hacer cada cosa</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Mejor una convención discutible usada siempre que tres buenas mezcladas.</p>
+<div class="cuerpo">
+<p>Cómo se nombran los archivos, dónde van los tipos, cómo se manejan los errores, cómo se llama a la base: lo importante es que sea siempre igual. Un proyecto consistente se lee como si lo hubiera escrito una sola persona, y eso es justo lo que permite que Claude imite lo que ya está en vez de inventar.</p>
+<p>Las convenciones que importan van al CLAUDE.md. Las de formato (comillas, sangría, punto y coma) no hace falta escribirlas: las aplica solo el formateador. Lo ves en <a href="#formateador">la parte de herramientas</a>.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Seguí las convenciones que ya tiene el proyecto. Antes de crear un archivo o un patrón nuevo, mirá cómo está hecho algo parecido y hacelo igual.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+<article class="ficha" id="menor-sorpresa" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#menor-sorpresa">Que el código haga lo que parece</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Una función que se llama obtenerCliente no debería, además, mandar un mail.</p>
+<div class="cuerpo">
+<p>Se lo conoce como el principio de menor sorpresa: el código tiene que comportarse como uno espera al leer su nombre. Una función que "obtiene" no modifica nada; una que "valida" no guarda; un botón que dice "Cancelar" no borra. Cada sorpresa escondida es un error esperando su momento, porque el próximo que la use (vos o Claude) va a confiar en el nombre.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Las funciones que leen no modifican nada. Si una función tiene un efecto (guardar, mandar, borrar), su nombre lo dice.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+</section>
+<section class="parte" id="lugar" data-parte>
+<header class="parte-cab"><span class="parte-num">03</span><h2>Cada cosa en su lugar</h2></header>
+<div class="parte-intro">
+<p>Un proyecto ordenado se parece a una cocina profesional: cada cosa tiene su lugar y todos saben dónde buscarla. Cuando eso pasa, un cambio toca un solo sitio. Cuando no, cambiar el IVA te obliga a revisar veinte archivos.</p>
+</div>
+<article class="ficha" id="separar" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#separar">Separar responsabilidades</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">La pantalla no calcula precios, y el cálculo no sabe de pantallas.</p>
+<div class="cuerpo">
+<p>La idea tiene más de cincuenta años: dividir un sistema en partes que se ocupan de cosas distintas, para poder pensar y cambiar cada una por separado. En una app web se traduce en capas: la pantalla muestra y junta datos, la lógica del negocio decide (precios, reglas, permisos), la capa de datos es la única que habla con la base, y cada servicio de afuera tiene su propio módulo.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Si le pedís "agregá un descuento del 10%" a un proyecto mezclado, Claude lo pone donde lo encuentra, muchas veces en la pantalla. Con capas claras, va directo a la lógica del negocio y la pantalla ni se entera.</p></div>
+
+<figure class="diagrama">
+<svg viewBox="0 0 720 300" role="img" aria-label="Capas de una app: la pantalla llama a la lógica del negocio, que usa la capa de datos para la base y un módulo propio para cada servicio de afuera">
+  <defs>
+    <marker id="fl-capas" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-flecha"/></marker>
+  </defs>
+  <rect x="250" y="16" width="220" height="62" rx="14" class="d-caja"/>
+  <text x="360" y="44" text-anchor="middle" font-size="17" font-weight="800">Pantalla</text>
+  <text x="360" y="64" text-anchor="middle" font-size="12.5" class="d-sub">muestra y junta datos</text>
+  <rect x="230" y="118" width="260" height="62" rx="14" class="d-caja-acc"/>
+  <text x="360" y="146" text-anchor="middle" font-size="17" font-weight="800">Lógica del negocio</text>
+  <text x="360" y="166" text-anchor="middle" font-size="12.5" class="d-sub">precios, reglas, permisos</text>
+  <rect x="70" y="222" width="250" height="62" rx="14" class="d-caja"/>
+  <text x="195" y="250" text-anchor="middle" font-size="17" font-weight="800">Datos</text>
+  <text x="195" y="270" text-anchor="middle" font-size="12.5" class="d-sub">la única que habla con la base</text>
+  <rect x="400" y="222" width="250" height="62" rx="14" class="d-caja-az"/>
+  <text x="525" y="250" text-anchor="middle" font-size="17" font-weight="800">Servicios de afuera</text>
+  <text x="525" y="270" text-anchor="middle" font-size="12.5" class="d-sub">un módulo por cada uno: pagos, mails</text>
+  <path d="M360 78 V114" class="d-linea" marker-end="url(#fl-capas)"/>
+  <path d="M320 180 L240 218" class="d-linea" marker-end="url(#fl-capas)"/>
+  <path d="M400 180 L480 218" class="d-linea" marker-end="url(#fl-capas)"/>
+</svg>
+<figcaption>Cada capa conoce solo a la de abajo. La pantalla nunca habla directo con la base ni con Mercado Pago.</figcaption>
+</figure>
+
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span><span class="archivo">components/Carrito.tsx</span></div><pre><code><span class="tk-k">export</span> <span class="tk-k">function</span> Carrito({ items }: { items: Item[] }) {
+  <span class="tk-k">const</span> total = items.reduce((s, i) =&gt; s + i.precio, <span class="tk-n">0</span>) * <span class="tk-n">1.21</span>;
+  <span class="tk-k">const</span> conDescuento = total &gt; <span class="tk-n">50000</span> ? total * <span class="tk-n">0.9</span> : total;
+  <span class="tk-k">return</span> &lt;p&gt;Total: ${conDescuento}&lt;/p&gt;;
+}</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-c">// lib/precios.ts: la regla vive acá y en ningún otro lado</span>
+<span class="tk-k">export</span> <span class="tk-k">function</span> totalDelCarrito(items: Item[]): Centavos { <span class="tk-c">/* ... */</span> }
+
+<span class="tk-c">// components/Carrito.tsx: solo muestra</span>
+<span class="tk-k">export</span> <span class="tk-k">function</span> Carrito({ items }: { items: Item[] }) {
+  <span class="tk-k">return</span> &lt;p&gt;Total: {formatearPesos(totalDelCarrito(items))}&lt;/p&gt;;
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Separá capas: los componentes solo muestran; la lógica del negocio vive en lib/ o en su módulo; solo la capa de datos habla con la base.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Edsger W. Dijkstra, "On the role of scientific thought" (1974), donde aparece la expresión <em>separation of concerns</em>.</p>
+</article>
+<article class="ficha" id="cohesion" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#cohesion">Alta cohesión, bajo acoplamiento</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Lo que cambia junto, va junto; lo que no tiene que ver, no se conoce.</p>
+<div class="cuerpo">
+<p>Dos palabras que vas a escuchar mucho. <strong>Cohesión</strong> es cuánto tienen que ver entre sí las cosas que están en un mismo módulo: un archivo de facturación con todo lo de facturación es cohesivo; uno de "utilidades" con fechas, mails y precios mezclados, no. <strong>Acoplamiento</strong> es cuánto depende un módulo de los detalles de otro: si para cambiar los turnos tenés que tocar facturación, están acoplados.</p>
+<p>La meta es alta cohesión y bajo acoplamiento. Una señal práctica: si un cambio chico te obliga a tocar muchos archivos de lugares distintos, algo está mal repartido.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Agrupá por tema: lo que cambia junto va en el mismo módulo. Nada de archivos utils o helpers que mezclen temas distintos.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Edward Yourdon y Larry Constantine, <em>Structured Design</em> (1979).</p>
+</article>
+<article class="ficha" id="fuente-unica" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#fuente-unica">Una sola fuente de verdad</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Cada dato vive en un solo lugar, y todo lo demás lo lee de ahí.</p>
+<div class="cuerpo">
+<p>Si el precio de un plan está en la base, en una constante del front y en el texto de la landing, tarde o temprano van a decir cosas distintas, y nadie va a saber cuál es el bueno. Elegí un lugar dueño de cada dato (casi siempre la base) y que el resto lo consulte. Lo mismo con el estado en la pantalla: si un valor se puede calcular a partir de otro, se calcula, no se guarda dos veces.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">const</span> [items, setItems] = useState&lt;Item[]&gt;([]);
+<span class="tk-k">const</span> [cantidad, setCantidad] = useState(<span class="tk-n">0</span>); <span class="tk-c">// se desincroniza fácil</span></code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">const</span> [items, setItems] = useState&lt;Item[]&gt;([]);
+<span class="tk-k">const</span> cantidad = items.length; <span class="tk-c">// se calcula, no se guarda</span></code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Cada dato tiene un solo dueño (casi siempre la base). Lo que se puede calcular a partir de otro dato, se calcula; no se guarda dos veces.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+<article class="ficha" id="dry" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#dry">DRY: no te repitas</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Cada regla del negocio, en un solo lugar.</p>
+<div class="cuerpo">
+<p>DRY viene de <em>Don't Repeat Yourself</em>. La definición original es más precisa que "no copies código": cada pieza de conocimiento tiene que tener una única representación en el sistema. Si la cuenta del precio con IVA está copiada en cinco lugares, el día que cambie te vas a olvidar de uno.</p>
+<p>Ojo con el exceso contrario. Dos pedazos de código que se parecen no siempre son la misma regla: pueden coincidir hoy y separarse mañana. Una regla práctica muy usada es esperar a la tercera repetición antes de unificar.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Esto a Claude le pasa seguido: si no sabe que algo ya existe, lo vuelve a escribir. Por eso la regla incluye pedirle que busque antes de crear.</p></div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Antes de crear una función, un componente o un tipo, buscá si ya existe algo parecido en el proyecto y reusalo. Cada regla del negocio (precios, impuestos, permisos) vive en un solo lugar.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Andy Hunt y Dave Thomas, <em>The Pragmatic Programmer</em> (1999): "Every piece of knowledge must have a single, unambiguous, authoritative representation within a system". La regla de la tercera vez, en Martin Fowler, <em>Refactoring</em>.</p>
+</article>
+<article class="ficha" id="composicion" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#composicion">Componer en vez de heredar</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Armá piezas chicas que se combinan, en lugar de árboles de clases que se extienden.</p>
+<div class="cuerpo">
+<p>La herencia ata: si <code>BotonPeligroso</code> hereda de <code>Boton</code>, cualquier cambio en <code>Boton</code> lo afecta, quieras o no. Componer es armar algo a partir de piezas que se pasan como parámetros o como hijos. En React es la forma natural de trabajar: un <code>Modal</code> recibe lo que va adentro, en vez de tener un <code>ModalDeConfirmacion</code> que extiende a <code>Modal</code>.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">function</span> Modal({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  <span class="tk-k">return</span> &lt;dialog open&gt;&lt;h2&gt;{titulo}&lt;/h2&gt;{children}&lt;/dialog&gt;;
+}
+
+&lt;Modal titulo=<span class="tk-s">&quot;¿Cancelar el turno?&quot;</span>&gt;
+  &lt;BotonCancelarTurno turnoId={turno.id} /&gt;
+&lt;/Modal&gt;</code></pre></figure>
+</div>
+<p class="fuente">Gamma, Helm, Johnson y Vlissides, <em>Design Patterns</em> (1994): "Favor object composition over class inheritance". La documentación clásica de React ("Composition vs Inheritance") recomienda lo mismo para componentes.</p>
+</article>
+<article class="ficha" id="por-funcionalidad" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#por-funcionalidad">Carpetas por funcionalidad</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Todo lo de turnos junto, todo lo de facturación junto.</p>
+<div class="cuerpo">
+<p>Hay dos formas de ordenar carpetas: por tipo de archivo (todos los componentes juntos, todos los hooks juntos) o por funcionalidad (todo lo de turnos en una carpeta, con sus componentes, su lógica y sus tipos). La segunda escala mucho mejor: cuando trabajás en turnos, está todo a mano, y Claude lee una carpeta en vez de saltar por diez.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code>app/
+  turnos/            <span class="tk-c"># la ruta</span>
+src/
+  turnos/
+    componentes/
+    logica.ts        <span class="tk-c"># reglas de turnos</span>
+    datos.ts         <span class="tk-c"># consultas a la base de turnos</span>
+    tipos.ts
+  facturacion/
+    ...</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Organizá el código por funcionalidad (src/turnos, src/facturacion), cada una con sus componentes, su lógica, sus datos y sus tipos.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">La guía de organización de proyectos de Next.js menciona separar los archivos por funcionalidad o por ruta como una de las estrategias recomendadas.</p>
+</article>
+</section>
+<section class="parte" id="solid" data-parte>
+<header class="parte-cab"><span class="parte-num">04</span><h2>SOLID, letra por letra</h2></header>
+<div class="parte-intro">
+<p>SOLID son cinco principios de diseño que juntó Robert C. Martin a principios de los 2000 (la sigla la armó Michael Feathers). Se pensaron para código con clases; en una app con React y funciones casi no hay clases, pero las ideas valen igual si las traducís. Las dos que más vas a usar son la S y la D.</p>
+</div>
+<article class="ficha" id="solid-s" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#solid-s">S · Responsabilidad única</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Cada módulo tiene una sola razón para cambiar.</p>
+<div class="cuerpo">
+<p>No quiere decir "hace una sola cosa" (eso es para funciones); quiere decir que responde a una sola fuente de cambios. El módulo de precios cambia cuando cambia la política de precios; la pantalla del carrito cambia cuando cambia el diseño. Si un mismo archivo cambia por las dos razones, está haciendo dos trabajos.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-c">// facturas.ts: calcula, arma el PDF y lo manda por mail</span>
+<span class="tk-k">export</span> <span class="tk-k">async</span> <span class="tk-k">function</span> procesarFactura(pedido: Pedido) { <span class="tk-c">/* 200 líneas */</span> }</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-c">// facturacion/calculo.ts   → cambia si cambian los impuestos</span>
+<span class="tk-c">// facturacion/pdf.ts       → cambia si cambia el diseño de la factura</span>
+<span class="tk-c">// mails/envio.ts           → cambia si cambiamos de proveedor de mails</span></code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Cada archivo tiene una sola responsabilidad: si cambia por dos motivos distintos, separalo.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Robert C. Martin, <em>Clean Architecture</em> (2017): "A module should be responsible to one, and only one, actor".</p>
+</article>
+<article class="ficha" id="solid-o" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#solid-o">O · Abierto para agregar, cerrado para modificar</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Sumar un caso nuevo no debería obligarte a tocar lo que ya anda.</p>
+<div class="cuerpo">
+<p>Si cada medio de pago nuevo te obliga a agregar otro <code>else if</code> en cinco funciones, el código está cerrado para agregar y abierto para romperse. La alternativa es que cada caso se registre en un solo lugar (un mapa, una lista), y el resto del código lo use sin saber cuántos hay.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">function</span> comision(medio: string, monto: number) {
+  <span class="tk-k">if</span> (medio === <span class="tk-s">&quot;tarjeta&quot;</span>) <span class="tk-k">return</span> monto * <span class="tk-n">0.06</span>;
+  <span class="tk-k">else</span> <span class="tk-k">if</span> (medio === <span class="tk-s">&quot;transferencia&quot;</span>) <span class="tk-k">return</span> <span class="tk-n">0</span>;
+  <span class="tk-k">else</span> <span class="tk-k">if</span> (medio === <span class="tk-s">&quot;efectivo&quot;</span>) <span class="tk-k">return</span> <span class="tk-n">0</span>;
+  <span class="tk-c">// cada medio nuevo, otro else if acá y en cuatro funciones más</span>
+}</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">const</span> MEDIOS = {
+  tarjeta:       { comision: <span class="tk-n">0.06</span>, etiqueta: <span class="tk-s">&quot;Tarjeta&quot;</span> },
+  transferencia: { comision: <span class="tk-n">0</span>,    etiqueta: <span class="tk-s">&quot;Transferencia&quot;</span> },
+  efectivo:      { comision: <span class="tk-n">0</span>,    etiqueta: <span class="tk-s">&quot;Efectivo&quot;</span> },
+} <span class="tk-k">as</span> <span class="tk-k">const</span> satisfies Record&lt;string, { comision: number; etiqueta: string }&gt;;
+
+<span class="tk-k">type</span> Medio = keyof <span class="tk-k">typeof</span> MEDIOS;
+<span class="tk-k">const</span> comision = (medio: Medio, monto: number) =&gt; monto * MEDIOS[medio].comision;</code></pre></figure>
+</div>
+<p class="fuente">Bertrand Meyer, <em>Object-Oriented Software Construction</em> (1988).</p>
+</article>
+<article class="ficha" id="solid-l" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#solid-l">L · Lo que reemplaza tiene que comportarse igual</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Si algo dice ser un tipo de cosa, tiene que poder usarse como esa cosa sin sorpresas.</p>
+<div class="cuerpo">
+<p>Es el principio de sustitución de Liskov. Llevado a una app: si definís "un proveedor de mails" con una función <code>enviar</code>, todos los proveedores tienen que cumplirla igual. Uno que en vez de mandar el mail lo guarda en una cola, o que tira error con ciertos dominios, rompe a todos los que confiaban en el contrato. Con TypeScript, los tipos ayudan a cumplirlo, pero no alcanzan: el comportamiento también es parte del contrato.</p>
+</div>
+<p class="fuente">Barbara Liskov, "Data Abstraction and Hierarchy" (1987).</p>
+</article>
+<article class="ficha" id="solid-i" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#solid-i">I · Pedí solo lo que usás</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Nadie debería depender de cosas que no necesita.</p>
+<div class="cuerpo">
+<p>Es la segregación de interfaces. En React se ve clarísimo en las props: un componente que recibe el objeto <code>cliente</code> entero cuando solo muestra el nombre queda atado a todo lo que tenga ese objeto, y además expone datos que no necesita. Pedí lo justo.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">function</span> Saludo({ cliente }: { cliente: Cliente }) {
+  <span class="tk-k">return</span> &lt;p&gt;Hola, {cliente.nombre}&lt;/p&gt;;
+}</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">function</span> Saludo({ nombre }: { nombre: string }) {
+  <span class="tk-k">return</span> &lt;p&gt;Hola, {nombre}&lt;/p&gt;;
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Los componentes reciben solo las props que usan, no objetos enteros.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Robert C. Martin, "The Interface Segregation Principle" (1996).</p>
+</article>
+<article class="ficha" id="solid-d" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#solid-d">D · Depender de lo general, no del proveedor</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Tu app habla con "pagos", y solo un módulo sabe que pagos es Mercado Pago.</p>
+<div class="cuerpo">
+<p>Es la inversión de dependencias. Si llamás a Mercado Pago desde diez pantallas, el día que cambies de proveedor, o que Mercado Pago cambie su API, tocás diez lugares. Si armás un módulo de pagos con funciones tuyas (<code>crearCobro</code>, <code>consultarCobro</code>) y toda la app usa ese módulo, el proveedor aparece en un solo lugar. Lo mismo para mails, IA, almacenamiento de archivos o cualquier servicio de afuera.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-c">// en diez archivos distintos:</span>
+<span class="tk-k">import</span> { MercadoPagoConfig, Preference } <span class="tk-k">from</span> <span class="tk-s">&quot;mercadopago&quot;</span>;
+<span class="tk-k">const</span> preferencia = <span class="tk-k">await</span> <span class="tk-k">new</span> Preference(cliente).create({ body: { <span class="tk-c">/* ... */</span> } });</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-c">// pagos/index.ts: el único archivo que conoce a Mercado Pago</span>
+<span class="tk-k">export</span> <span class="tk-k">async</span> <span class="tk-k">function</span> crearCobro(pedido: Pedido): Promise&lt;{ urlDePago: string }&gt; {
+  <span class="tk-c">/* acá adentro, y solo acá, va Mercado Pago */</span>
+}
+
+<span class="tk-c">// en el resto de la app:</span>
+<span class="tk-k">const</span> { urlDePago } = <span class="tk-k">await</span> crearCobro(pedido);</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Lo que habla con servicios de afuera (pagos, mails, IA, archivos) va en su propio módulo con funciones nuestras, y el resto de la app usa ese módulo.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Robert C. Martin, "The Dependency Inversion Principle" (1996).</p>
+</article>
+</section>
+<section class="parte" id="de-mas" data-parte>
+<header class="parte-cab"><span class="parte-num">05</span><h2>Nada de más</h2></header>
+<div class="parte-intro">
+<p>Claude tiene una tendencia conocida: agregar. Opciones que nadie pidió, capas por si algún día cambia algo, manejo de casos que no pueden pasar. Cada una de esas cosas es código que hay que leer, probar y mantener. Estas cuatro ideas son el freno.</p>
+</div>
+<article class="ficha" id="kiss" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#kiss">KISS: lo más simple que funcione</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Entre dos soluciones que andan, gana la que se entiende en un minuto.</p>
+<div class="cuerpo">
+<p>KISS viene de <em>Keep It Simple, Stupid</em>, una frase que se le atribuye a Kelly Johnson, ingeniero de Lockheed. La complejidad tiene que ganarse su lugar: una solución más elaborada se justifica cuando hay un problema real que la simple no resuelve, no por si acaso. Un <code>if</code> claro le gana a un patrón de diseño elegante que nadie necesitaba.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Elegí la solución más simple que resuelva lo pedido. Si proponés algo más complejo, explicá qué problema concreto resuelve.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+<article class="ficha" id="yagni" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#yagni">YAGNI: no lo vas a necesitar</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">No construyas cosas por las dudas.</p>
+<div class="cuerpo">
+<p>YAGNI es <em>You Aren't Gonna Need It</em>, de la programación extrema. Agregar algo hoy "porque seguro mañana lo vamos a necesitar" casi siempre sale mal: o no se necesita nunca, o cuando se necesita es distinto de lo que imaginaste. Mientras tanto, ese código hay que leerlo, probarlo y mantenerlo.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Es de las reglas que más rinden con Claude. La propia guía de Anthropic advierte sobre el sobrediseño: capas de abstracción de más y código defensivo para casos que no pueden pasar. Si no lo pediste, no va.</p></div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-c">// pediste &quot;guardar el turno&quot; y llegó esto:</span>
+<span class="tk-k">interface</span> OpcionesGuardado { reintentos?: number; cache?: boolean; modo?: <span class="tk-s">&quot;rapido&quot;</span> | <span class="tk-s">&quot;seguro&quot;</span>; }
+<span class="tk-k">class</span> GestorDeTurnosFactory { <span class="tk-c">/* ... */</span> }</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">export</span> <span class="tk-k">async</span> <span class="tk-k">function</span> guardarTurno(turno: TurnoNuevo) {
+  <span class="tk-k">return</span> db.<span class="tk-k">from</span>(<span class="tk-s">&quot;turnos&quot;</span>).insert(turno).select().single();
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>No agregues opciones, parámetros, capas ni funciones que no pedí. Si creés que algo hace falta, proponelo antes de hacerlo.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Ron Jeffries y la programación extrema (XP). Sobre el sobrediseño con Claude: <a href="https://code.claude.com/docs/en/best-practices">Best practices de Claude Code</a> ("over-engineering: extra abstraction layers, defensive code").</p>
+</article>
+<article class="ficha" id="optimizar" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#optimizar">No optimizar antes de tiempo</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Primero que ande y se entienda; más rápido, cuando haya un problema medido.</p>
+<div class="cuerpo">
+<p>Donald Knuth lo dijo en 1974 y se sigue citando: la optimización prematura es la raíz de casi todos los males en programación. Hacer código "más rápido" sin haber medido nada suele volverlo más difícil de leer y casi nunca mejora algo que el usuario note. Cuando una pantalla tarda, se mide dónde se va el tiempo y se arregla eso.</p>
+<p>Hay una excepción que sí conviene cuidar desde el principio: no traer de la base más de lo que mostrás (paginar listas largas, pedir solo las columnas que usás). Eso no es optimizar, es no desperdiciar.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>No optimices sin un problema medido. Sí: paginá las listas largas y pedí a la base solo las columnas que usás.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Donald Knuth, "Structured Programming with go to Statements" (1974).</p>
+</article>
+<article class="ficha" id="librerias" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#librerias">No sumar librerías de más</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Cada librería nueva es algo más para actualizar, entender y cuidar.</p>
+<div class="cuerpo">
+<p>Instalar una librería es rápido; tenerla es para siempre. Trae su propio código, sus actualizaciones y sus vulnerabilidades, y muchas veces arrastra decenas de librerías de las que ella depende. Antes de sumar una, fijate si el proyecto ya tiene algo que lo resuelva o si son diez líneas que se pueden escribir. Si hace falta, elegí una conocida, mantenida y con mucha gente usándola.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Claude a veces instala una librería para algo que el proyecto ya resuelve con otra. Pedile que use lo que está y que te pregunte antes de instalar.</p></div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>No instales librerías nuevas sin preguntarme. Primero usá lo que ya tiene el proyecto.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Las fallas en la cadena de dependencias son la categoría A03 del <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> ("Software Supply Chain Failures").</p>
+</article>
+</section>
+<section class="parte" id="no-rompa" data-parte>
+<header class="parte-cab"><span class="parte-num">06</span><h2>Que no se rompa</h2></header>
+<div class="parte-intro">
+<p>Estas reglas no tienen nombres famosos, pero son las que evitan los problemas que aparecen cuando la app ya tiene clientes usándola: datos rotos, cobros mal hechos, errores que nadie ve.</p>
+</div>
+<article class="ficha" id="ts-estricto" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#ts-estricto">TypeScript en modo estricto</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Que los errores aparezcan cuando Claude escribe, no cuando un cliente usa la app.</p>
+<div class="cuerpo">
+<p>TypeScript revisa que los datos tengan la forma que dicen tener. En modo estricto (<code>"strict": true</code> en el <code>tsconfig.json</code>), además te obliga a contemplar que algo pueda venir vacío. El tipo <code>any</code> apaga todos esos chequeos: es como sacarle las pilas al detector de humo. Si de verdad no sabés qué tipo tiene algo, se usa <code>unknown</code>, que te obliga a revisarlo antes de usarlo.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>El chequeo de tipos (<code>tsc --noEmit</code>) es de las pruebas más baratas que Claude puede correr después de cada cambio. Si no compila, no está terminado.</p></div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">function</span> total(pedido: any) {
+  <span class="tk-k">return</span> pedido.items.reduce((s: any, i: any) =&gt; s + i.precio, <span class="tk-n">0</span>);
+}</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">type</span> Pedido = { items: { precio: Centavos }[] };
+
+<span class="tk-k">function</span> total(pedido: Pedido): Centavos {
+  <span class="tk-k">return</span> pedido.items.reduce((suma, item) =&gt; suma + item.precio, <span class="tk-n">0</span>);
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>TypeScript en modo estricto. No uses any; si no sabés el tipo, usá unknown y validalo.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+<article class="ficha" id="validar" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#validar">Validar todo lo que entra de afuera</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Nunca supongas que lo que llega viene bien.</p>
+<div class="cuerpo">
+<p>"Afuera" es todo lo que no controla tu código: lo que alguien carga en un formulario, los parámetros de la URL, lo que llega por un webhook, lo que devuelve otra API, incluso lo que lee de un archivo. Todo eso se valida en la entrada, antes de usarlo, y lo que no cumple se rechaza con un error claro. TypeScript no alcanza para esto: sus tipos existen mientras escribís, no cuando la app está corriendo.</p>
+<p>La forma más común en el stack que usamos es <strong>Zod</strong>: describís la forma que tiene que tener el dato y la librería lo revisa. Una idea útil, que se resume como "parsear, no validar": una vez que el dato pasó el control, quedó con el tipo correcto y el resto del código ya no tiene que dudar.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">export</span> <span class="tk-k">async</span> <span class="tk-k">function</span> crearTurno(form: FormData) {
+  <span class="tk-s">&quot;use server&quot;</span>;
+  <span class="tk-k">const</span> fecha = form.get(<span class="tk-s">&quot;fecha&quot;</span>) <span class="tk-k">as</span> string;   <span class="tk-c">// ¿y si viene vacío?</span>
+  <span class="tk-k">const</span> precio = Number(form.get(<span class="tk-s">&quot;precio&quot;</span>));   <span class="tk-c">// ¿y si alguien manda -500?</span>
+  <span class="tk-k">await</span> guardarTurno({ fecha, precio });
+}</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">import</span> { z } <span class="tk-k">from</span> <span class="tk-s">&quot;zod&quot;</span>;
+
+<span class="tk-k">const</span> TurnoNuevo = z.object({
+  fecha: z.coerce.date().min(<span class="tk-k">new</span> Date(), <span class="tk-s">&quot;La fecha ya pasó&quot;</span>),
+  profesionalId: z.string().uuid(),
+});
+
+<span class="tk-k">export</span> <span class="tk-k">async</span> <span class="tk-k">function</span> crearTurno(form: FormData) {
+  <span class="tk-s">&quot;use server&quot;</span>;
+  <span class="tk-k">const</span> datos = TurnoNuevo.safeParse(Object.fromEntries(form));
+  <span class="tk-k">if</span> (!datos.success) <span class="tk-k">return</span> { error: datos.error.issues[<span class="tk-n">0</span>].message };
+  <span class="tk-k">await</span> guardarTurno(datos.data); <span class="tk-c">// el precio lo calcula el servidor, no viene del form</span>
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Validá con Zod todo lo que entra de afuera (formularios, parámetros de URL, webhooks, respuestas de otras APIs) antes de usarlo. Lo que no cumple se rechaza con un mensaje claro.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Next.js, <a href="https://nextjs.org/docs/app/guides/data-security">guía de seguridad de datos</a>: "You should always validate input from client, as they can be easily modified". La idea de "parsear, no validar" es de Alexis King (2019).</p>
+</article>
+<article class="ficha" id="fallar-rapido" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#fallar-rapido">Fallar rápido y claro</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Si algo está mal, que se note enseguida y diga qué pasó.</p>
+<div class="cuerpo">
+<p>Un error que salta en el momento, con un mensaje que dice qué falta, se arregla en cinco minutos. Uno que se arrastra (un valor por defecto que tapa un dato que no llegó, una variable de entorno vacía que recién explota tres pantallas después) puede tardar días en encontrarse, y mientras tanto guarda datos rotos. Por eso: chequear lo necesario al principio y frenar con un mensaje claro si no está.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">const</span> claveMp = process.env.MP_ACCESS_TOKEN || <span class="tk-s">&quot;&quot;</span>; <span class="tk-c">// arranca igual y falla al cobrar</span></code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">const</span> Entorno = z.object({ MP_ACCESS_TOKEN: z.string().min(<span class="tk-n">1</span>) });
+<span class="tk-k">export</span> <span class="tk-k">const</span> entorno = Entorno.parse(process.env); <span class="tk-c">// si falta, la app no arranca y dice cuál</span></code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Si falta algo necesario (una variable de entorno, un dato obligatorio), fallá enseguida con un mensaje que diga qué falta. No uses valores por defecto que tapen el problema.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Jim Shore, "Fail Fast", <em>IEEE Software</em> (2004).</p>
+</article>
+<article class="ficha" id="errores" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#errores">No esconder los errores</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Un error tapado es peor que un error visible.</p>
+<div class="cuerpo">
+<p>El clásico es el <code>catch</code> vacío: algo falla, nadie se entera y el usuario ve que "se guardó" cuando no. Hay dos tipos de errores y se tratan distinto:</p>
+<ul>
+<li><strong>Esperados</strong>: el mail ya está registrado, la tarjeta fue rechazada, el turno ya no está libre. Se le muestran al usuario con un mensaje claro de qué hacer.</li>
+<li><strong>Inesperados</strong>: la base no responde, un servicio de afuera se cayó. Se registran con todo el detalle para quien tenga que arreglarlo, y al usuario se le muestra un mensaje general, sin datos internos.</li>
+</ul>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">try</span> {
+  <span class="tk-k">await</span> cobrar(pedido);
+} <span class="tk-k">catch</span> {
+  <span class="tk-c">// nada</span>
+}
+mostrar(<span class="tk-s">&quot;¡Listo!&quot;</span>);</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">try</span> {
+  <span class="tk-k">await</span> cobrar(pedido);
+  mostrar(<span class="tk-s">&quot;Pago recibido&quot;</span>);
+} <span class="tk-k">catch</span> (error) {
+  <span class="tk-k">if</span> (error instanceof PagoRechazado) <span class="tk-k">return</span> mostrar(<span class="tk-s">&quot;La tarjeta fue rechazada. Probá con otra.&quot;</span>);
+  registrarError(error, { pedidoId: pedido.id });
+  mostrar(<span class="tk-s">&quot;No pudimos cobrar. No se hizo ningún cargo; probá de nuevo en unos minutos.&quot;</span>);
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>No escondas errores: nada de catch vacíos. Los errores esperados se muestran al usuario con qué hacer; los inesperados se registran con detalle y al usuario le llega un mensaje general.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">El mal manejo de errores es la categoría A10 del <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> ("Mishandling of Exceptional Conditions").</p>
+</article>
+<article class="ficha" id="logs" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#logs">Que quede registro de lo importante</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Cuando algo falla en producción, el registro es lo único que tenés.</p>
+<div class="cuerpo">
+<p>Si un cliente te dice "ayer no me llegó el mail", sin registros no hay forma de saber qué pasó. Lo mínimo: registrar los errores con contexto (qué se estaba haciendo, con qué id), y los eventos importantes del negocio (un cobro, un cambio de permisos, un webhook recibido). Lo que nunca va a un registro: contraseñas, claves, números de tarjeta ni datos personales que no hagan falta.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Registrá los errores con contexto (qué se hacía y con qué id) y los eventos importantes (cobros, webhooks, cambios de permisos). Nunca registres contraseñas, claves ni datos de tarjetas.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Las fallas de registro y alertas son la categoría A09 del <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a>.</p>
+</article>
+<article class="ficha" id="plata" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#plata">La plata, en centavos</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Nunca guardes plata con decimales sueltos.</p>
+<div class="cuerpo">
+<p>Las computadoras no guardan bien los decimales: en JavaScript, <code>0.1 + 0.2</code> da <code>0.30000000000000004</code>. Con plata, esos restos se acumulan y terminan en totales que no cierran por un centavo. La solución estándar es guardar y operar todo en la unidad más chica, como un número entero: $1.234,56 se guarda como <code>123456</code>. Recién al mostrarlo se formatea. Es lo que hacen las plataformas de pago: Stripe, por ejemplo, pide los montos así.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">const</span> total = <span class="tk-n">10.10</span> + <span class="tk-n">20.20</span>;  <span class="tk-c">// 30.299999999999997</span>
+<span class="tk-k">await</span> guardar({ total });      <span class="tk-c">// y el total ya no cierra</span></code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">type</span> Centavos = number; <span class="tk-c">// siempre entero</span>
+
+<span class="tk-k">const</span> total: Centavos = <span class="tk-n">1010</span> + <span class="tk-n">2020</span>; <span class="tk-c">// 3030, exacto</span>
+<span class="tk-k">const</span> formatearPesos = (c: Centavos) =&gt;
+  <span class="tk-k">new</span> Intl.NumberFormat(<span class="tk-s">&quot;es-AR&quot;</span>, { style: <span class="tk-s">&quot;currency&quot;</span>, currency: <span class="tk-s">&quot;ARS&quot;</span> }).format(c / <span class="tk-n">100</span>);</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>La plata se guarda y se opera en centavos, como entero (columna integer o bigint). Solo se convierte a pesos al mostrarla.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Stripe, <a href="https://docs.stripe.com/currencies">monedas</a>: los montos van "in the currency's minor unit" (1099 para cobrar 10,99).</p>
+</article>
+<article class="ficha" id="fechas" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#fechas">Fechas en UTC, la zona horaria al mostrar</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Un turno a las 10 de Buenos Aires no puede convertirse en un turno a las 13.</p>
+<div class="cuerpo">
+<p>Las fechas fallan por la zona horaria: el servidor está en otro país, el usuario en otro, y un turno se corre tres horas. La regla: en la base, siempre <code>timestamptz</code> (fecha con zona horaria), que Postgres guarda en UTC; en el código, se trabaja con fechas completas; y la zona horaria se aplica solo al mostrar, con la del usuario o la del negocio.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">create</span> <span class="tk-k">table</span> turnos (
+  inicio timestamp  <span class="tk-c">-- sin zona: ¿10 de qué país?</span>
+);</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">create</span> <span class="tk-k">table</span> turnos (
+  inicio <span class="tk-k">timestamptz</span> <span class="tk-k">not</span> <span class="tk-k">null</span>  <span class="tk-c">-- se guarda en UTC</span>
+);
+<span class="tk-c">-- y al mostrar, en el código:</span>
+<span class="tk-c">-- new Intl.DateTimeFormat(&quot;es-AR&quot;, { timeZone: &quot;America/Argentina/Buenos_Aires&quot;, dateStyle: &quot;full&quot;, timeStyle: &quot;short&quot; })</span></code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Las fechas se guardan como timestamptz (UTC). La zona horaria se aplica solo al mostrarlas, con Intl.DateTimeFormat.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">PostgreSQL, <a href="https://www.postgresql.org/docs/current/datatype-datetime.html">tipos de fecha</a>: los valores <code>timestamp with time zone</code> "are stored internally in UTC".</p>
+</article>
+<article class="ficha" id="transacciones" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#transacciones">Lo que va junto, se guarda junto</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">O se guardan las dos cosas, o ninguna.</p>
+<div class="cuerpo">
+<p>Si confirmar un pedido es "descontar stock" y "crear la factura", y la segunda falla después de la primera, te queda stock descontado sin factura. Las <strong>transacciones</strong> resuelven eso: agrupan varios pasos en una sola operación que se hace entera o no se hace. Con Supabase, lo que tiene que ir junto se escribe como una función de la base y se llama desde la app con <code>rpc</code>, porque la librería del cliente no agrupa varias operaciones en una transacción.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">create</span> function confirmar_pedido(p_pedido <span class="tk-k">uuid</span>) returns void as $$
+<span class="tk-k">begin</span>
+  <span class="tk-k">update</span> productos <span class="tk-k">set</span> stock = stock - <span class="tk-n">1</span> <span class="tk-k">where</span> id = (<span class="tk-k">select</span> producto_id <span class="tk-k">from</span> pedidos <span class="tk-k">where</span> id = p_pedido);
+  <span class="tk-k">insert</span> <span class="tk-k">into</span> facturas (pedido_id) <span class="tk-k">values</span> (p_pedido);
+end;
+$$ language plpgsql;
+<span class="tk-c">-- en la app: await supabase.rpc(&quot;confirmar_pedido&quot;, { p_pedido: pedido.id })</span></code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Las operaciones que tienen que hacerse juntas (descontar stock y facturar, mover plata entre cuentas) van en una sola transacción, con una función de la base.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">PostgreSQL, documentación de transacciones ("bundles multiple steps into a single, all-or-nothing operation").</p>
+</article>
+<article class="ficha" id="migraciones" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#migraciones">Migraciones: nunca editar una que ya se aplicó</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Si hay que cambiar algo, se hace con una migración nueva.</p>
+<div class="cuerpo">
+<p>Como vimos en el video de base de datos, los cambios en la estructura de la base se hacen con migraciones, que quedan guardadas en el proyecto y se aplican en orden. Una migración que ya corrió en producción no se toca: si hace falta corregirla, se escribe otra que haga el cambio. Si editás una vieja, la base de producción y la de tu compu quedan distintas sin que nadie se dé cuenta.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Si le pedís a Claude que "arregle la tabla", puede ir a editar la migración original. Dejalo explícito en el CLAUDE.md.</p></div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Los cambios de base se hacen siempre con una migración nueva. Nunca edites una migración que ya se aplicó.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+</section>
+<section class="parte" id="seguridad" data-parte>
+<header class="parte-cab"><span class="parte-num">07</span><h2>Seguridad básica</h2></header>
+<div class="parte-intro">
+<p>No hace falta ser experto en seguridad para evitar los problemas más comunes. Casi todos vienen de lo mismo: confiar en algo que no controlás. Estas fichas cubren lo que tiene que estar sí o sí en cualquier app que maneje datos de clientes.</p>
+</div>
+<article class="ficha" id="no-confiar" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#no-confiar">No confiar en el front</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Todo lo que pasa en el navegador lo puede cambiar el usuario.</p>
+<div class="cuerpo">
+<p>Ocultar un botón no es seguridad: cualquiera puede abrir las herramientas del navegador y mandar el pedido igual. Lo mismo con un precio que viaja en un formulario o un <code>?admin=true</code> en la URL. Las decisiones que importan (quién puede hacer qué, cuánto cuesta algo) se toman en el servidor, siempre.</p>
+<p>En Next.js hay una trampa típica: una Server Action se puede llamar directamente con un pedido, aunque la pantalla que la usa esté protegida. Cada una tiene que verificar por su cuenta quién la llama.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-s">&quot;use server&quot;</span>;
+<span class="tk-k">export</span> <span class="tk-k">async</span> <span class="tk-k">function</span> borrarCliente(id: string) {
+  <span class="tk-c">// &quot;total, el botón solo lo ve el admin&quot;</span>
+  <span class="tk-k">await</span> db.<span class="tk-k">from</span>(<span class="tk-s">&quot;clientes&quot;</span>).delete().eq(<span class="tk-s">&quot;id&quot;</span>, id);
+}</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-s">&quot;use server&quot;</span>;
+<span class="tk-k">export</span> <span class="tk-k">async</span> <span class="tk-k">function</span> borrarCliente(id: string) {
+  <span class="tk-k">const</span> usuario = <span class="tk-k">await</span> usuarioActual();
+  <span class="tk-k">if</span> (!usuario) <span class="tk-k">throw</span> <span class="tk-k">new</span> NoAutorizado();
+  <span class="tk-k">if</span> (usuario.rol !== <span class="tk-s">&quot;admin&quot;</span>) <span class="tk-k">throw</span> <span class="tk-k">new</span> SinPermiso();
+  <span class="tk-k">await</span> db.<span class="tk-k">from</span>(<span class="tk-s">&quot;clientes&quot;</span>).delete().eq(<span class="tk-s">&quot;id&quot;</span>, id);
+}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Nunca confíes en lo que llega del navegador. Cada Server Action y cada ruta de API verifica quién la llama y si tiene permiso, aunque la pantalla ya esté protegida.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Next.js, <a href="https://nextjs.org/docs/app/guides/data-security">guía de seguridad de datos</a>: "treat Server Actions as reachable via direct POST requests and verify authentication and authorization inside each one".</p>
+</article>
+<article class="ficha" id="authn-authz" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#authn-authz">Estar logueado no es tener permiso</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Autenticación: quién sos. Autorización: qué podés tocar.</p>
+<div class="cuerpo">
+<p>Son dos chequeos distintos y hacen falta los dos. Que el usuario haya iniciado sesión no significa que pueda ver la factura <code>/facturas/1234</code>: hay que verificar que esa factura sea suya. Saltear el segundo chequeo es uno de los errores de seguridad más comunes: tiene nombre propio (IDOR) y es parte del control de acceso roto, la categoría que encabeza la lista de OWASP.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">const</span> factura = <span class="tk-k">await</span> db.<span class="tk-k">from</span>(<span class="tk-s">&quot;facturas&quot;</span>).select().eq(<span class="tk-s">&quot;id&quot;</span>, params.id).single();</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">const</span> factura = <span class="tk-k">await</span> db.<span class="tk-k">from</span>(<span class="tk-s">&quot;facturas&quot;</span>).select()
+  .eq(<span class="tk-s">&quot;id&quot;</span>, params.id)
+  .eq(<span class="tk-s">&quot;cliente_id&quot;</span>, usuario.clienteId) <span class="tk-c">// solo si es suya</span>
+  .single();</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Además de verificar que el usuario esté logueado, verificá que el recurso que pide le pertenezca (o que su rol lo permita).</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Next.js, guía de seguridad de datos (sección "Authentication and authorization"); <a href="https://owasp.org/Top10/2025/">OWASP A01:2025</a>, control de acceso roto.</p>
+</article>
+<article class="ficha" id="rls" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#rls">Los permisos, también en la base</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Si el código falla, la base igual dice que no.</p>
+<div class="cuerpo">
+<p>Como vimos en el video de base de datos, Supabase tiene <strong>Row Level Security</strong> (RLS): reglas que corren adentro de la base y deciden qué filas puede ver o cambiar cada usuario. Es una segunda barrera: aunque el código se olvide de un chequeo, la base no entrega lo que no corresponde. Se prende en todas las tablas expuestas; una tabla con RLS prendida y sin reglas no entrega nada, que es el punto de partida seguro.</p>
+<p>Y la clave que saltea todas las reglas (la <code>service_role</code> o clave secreta) vive solo en el servidor. Nunca en el navegador, nunca en una variable que empiece con <code>NEXT_PUBLIC_</code>.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">alter</span> <span class="tk-k">table</span> facturas <span class="tk-k">enable</span> <span class="tk-k">row</span> <span class="tk-k">level</span> <span class="tk-k">security</span>;
+
+<span class="tk-k">create</span> <span class="tk-k">policy</span> <span class="tk-s">&quot;cada cliente ve sus facturas&quot;</span>
+  <span class="tk-k">on</span> facturas <span class="tk-k">for</span> <span class="tk-k">select</span>
+  <span class="tk-k">to</span> authenticated
+  <span class="tk-k">using</span> (cliente_id = <span class="tk-k">auth</span>.<span class="tk-k">uid</span>());</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Todas las tablas tienen RLS prendido, con políticas explícitas. La clave service_role (secreta) solo se usa en el servidor.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Supabase, <a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Row Level Security</a>: "Enable RLS on every table in an exposed schema"; "Never use a secret key in the browser".</p>
+</article>
+<article class="ficha" id="claves" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#claves">Las claves, afuera del código</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Una clave en el código termina en GitHub, y de GitHub no se borra nunca del todo.</p>
+<div class="cuerpo">
+<p>Las claves de APIs, de la base o de Mercado Pago van en variables de entorno: en tu compu, en el archivo <code>.env</code> (que está en el <code>.gitignore</code>, como vimos en el video de Git); en producción, en la configuración de Vercel. En el repositorio va un <code>.env.example</code> con los nombres, sin valores.</p>
+<p>En Next.js, cualquier variable que empiece con <code>NEXT_PUBLIC_</code> se manda al navegador, o sea, la ve cualquiera. Ese prefijo es solo para cosas públicas.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Si alguna vez una clave quedó en un commit, no alcanza con borrarla en el commit siguiente: hay que rotarla (generar una nueva y dar de baja la vieja). Podés bloquear que Claude edite el .env con un hook; lo ves en <a href="#hooks">la parte de herramientas</a>.</p></div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">const</span> mp = <span class="tk-k">new</span> MercadoPagoConfig({ accessToken: <span class="tk-s">&quot;APP_USR-7741-...-123&quot;</span> });</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">const</span> mp = <span class="tk-k">new</span> MercadoPagoConfig({ accessToken: entorno.MP_ACCESS_TOKEN });</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Las claves van en variables de entorno, nunca en el código. NEXT_PUBLIC_ solo para valores que pueden ser públicos.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Next.js, guía de seguridad de datos: "Next.js exposes any environment variable prefixed with NEXT_PUBLIC_ to the client".</p>
+</article>
+<article class="ficha" id="inyeccion" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#inyeccion">Inyección: nunca armar consultas pegando texto</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Lo que escribe el usuario es un dato, nunca parte de la orden.</p>
+<div class="cuerpo">
+<p>Si una consulta a la base se arma pegando lo que escribió el usuario, alguien puede escribir un pedazo de SQL en el buscador y la base lo va a ejecutar. Eso es la inyección SQL. La protección es usar siempre las formas que separan la orden del dato: el constructor de consultas de Supabase o las consultas parametrizadas. Lo mismo vale para comandos del sistema y para cualquier cosa que se "ejecute".</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">const</span> { data } = <span class="tk-k">await</span> db.rpc(<span class="tk-s">&quot;buscar&quot;</span>, {
+  consulta: <span class="tk-s">`select * from clientes where nombre like &#x27;%${texto}%&#x27;`</span>,
+});</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">const</span> { data } = <span class="tk-k">await</span> db.<span class="tk-k">from</span>(<span class="tk-s">&quot;clientes&quot;</span>)
+  .select(<span class="tk-s">&quot;id, nombre&quot;</span>)
+  .ilike(<span class="tk-s">&quot;nombre&quot;</span>, <span class="tk-s">`%${texto}%`</span>); <span class="tk-c">// el texto viaja como dato, no como SQL</span></code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Nunca armes SQL ni comandos pegando texto del usuario. Usá el constructor de consultas de Supabase o consultas parametrizadas.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente"><a href="https://owasp.org/Top10/2025/">OWASP A05:2025</a>, inyección.</p>
+</article>
+<article class="ficha" id="xss" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#xss">XSS: no meter HTML que no controlás</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">React te protege, salvo que le pidas que no lo haga.</p>
+<div class="cuerpo">
+<p>Si alguien escribe <code>&lt;script&gt;</code> en un comentario y la app lo muestra tal cual como HTML, ese código corre en el navegador de todos los que lo vean: puede robar sesiones o hacer cosas en su nombre. React escapa el texto por defecto, así que normalmente estás cubierto. La excepción es <code>dangerouslySetInnerHTML</code>: el nombre ya avisa. Si de verdad tenés que mostrar HTML que escribió un usuario, se limpia antes con una librería hecha para eso, como DOMPurify.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code>&lt;div dangerouslySetInnerHTML={{ __html: comentario.texto }} /&gt;</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code>&lt;p&gt;{comentario.texto}&lt;/p&gt;
+{<span class="tk-c">/* y si hace falta HTML: DOMPurify.sanitize(comentario.html) antes de mostrarlo */</span>}</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>No uses dangerouslySetInnerHTML con contenido que escribió un usuario. Si hace falta, limpialo antes con DOMPurify.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+<article class="ficha" id="devolver-poco" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#devolver-poco">Devolver solo lo necesario</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Lo que mandás al navegador, lo puede leer cualquiera que lo abra.</p>
+<div class="cuerpo">
+<p>Si una consulta trae la fila entera del usuario (con su mail, su teléfono, su rol interno) y la pasás a un componente que solo muestra el nombre, todo eso viaja al navegador y se puede ver. La regla es armar, en el servidor, un objeto con lo justo para esa pantalla.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-k">const</span> { data: perfil } = <span class="tk-k">await</span> db.<span class="tk-k">from</span>(<span class="tk-s">&quot;usuarios&quot;</span>).select(<span class="tk-s">&quot;*&quot;</span>).eq(<span class="tk-s">&quot;id&quot;</span>, id).single();
+<span class="tk-k">return</span> &lt;Perfil usuario={perfil} /&gt;;</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-k">const</span> { data: perfil } = <span class="tk-k">await</span> db.<span class="tk-k">from</span>(<span class="tk-s">&quot;usuarios&quot;</span>).select(<span class="tk-s">&quot;nombre, foto&quot;</span>).eq(<span class="tk-s">&quot;id&quot;</span>, id).single();
+<span class="tk-k">return</span> &lt;Perfil nombre={perfil.nombre} foto={perfil.foto} /&gt;;</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Pedí a la base solo las columnas que usás, y mandá a los componentes del cliente solo los datos que muestran.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Next.js, guía de seguridad de datos: "Only return what the UI needs, not raw database records".</p>
+</article>
+<article class="ficha" id="dependencias-seguras" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#dependencias-seguras">Dependencias al día y revisadas</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Tu app es tan segura como la librería más descuidada que usa.</p>
+<div class="cuerpo">
+<p>La mayor parte del código que corre en una app no lo escribiste vos: son librerías. Por eso hay que mantenerlas actualizadas (GitHub avisa con Dependabot cuando una tiene una vulnerabilidad conocida), no instalar paquetes desconocidos y mirar el nombre dos veces: hay paquetes falsos con nombres casi iguales a los reales. El archivo <code>package-lock.json</code> va al repositorio, para que todos instalen exactamente las mismas versiones.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>No instales paquetes desconocidos ni sin preguntarme. El package-lock.json se sube al repositorio.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente"><a href="https://owasp.org/Top10/2025/">OWASP A03:2025</a>, fallas en la cadena de dependencias.</p>
+</article>
+
+<div class="nota">
+  <h3 style="margin:0;font-size:20px">El mapa: OWASP Top 10:2025</h3>
+  <p style="margin:0">OWASP es una fundación que publica, cada algunos años, la lista de los diez riesgos de seguridad más comunes en aplicaciones web. La edición vigente es la de 2025. Muchas de las fichas de arriba apuntan a estas categorías.</p>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Código</th><th>Categoría</th><th>En criollo</th></tr></thead>
+    <tbody><tr><td>A01:2025</td><td>Control de acceso roto</td><td>alguien ve o cambia lo que no le corresponde</td></tr>
+<tr><td>A02:2025</td><td>Configuración insegura</td><td>servicios abiertos, valores por defecto, errores que muestran demasiado</td></tr>
+<tr><td>A03:2025</td><td>Fallas en la cadena de dependencias</td><td>librerías comprometidas o sin actualizar</td></tr>
+<tr><td>A04:2025</td><td>Fallas criptográficas</td><td>datos sensibles sin cifrar o mal cifrados</td></tr>
+<tr><td>A05:2025</td><td>Inyección</td><td>SQL, comandos o scripts metidos en un dato</td></tr>
+<tr><td>A06:2025</td><td>Diseño inseguro</td><td>fallas que vienen de cómo se pensó, no de cómo se escribió</td></tr>
+<tr><td>A07:2025</td><td>Fallas de autenticación</td><td>logins débiles, sesiones que no vencen</td></tr>
+<tr><td>A08:2025</td><td>Fallas de integridad</td><td>confiar en datos o actualizaciones sin verificarlos</td></tr>
+<tr><td>A09:2025</td><td>Fallas de registro y alertas</td><td>no enterarse de que algo pasó</td></tr>
+<tr><td>A10:2025</td><td>Mal manejo de errores</td><td>errores que dejan el sistema en un estado inseguro</td></tr></tbody>
+  </table></div>
+  <p class="fuente"><a href="https://owasp.org/Top10/2025/">owasp.org/Top10/2025</a>. Los nombres en castellano y la columna "en criollo" son nuestros.</p>
+</div>
+
+</section>
+<section class="parte" id="webhooks" data-parte>
+<header class="parte-cab"><span class="parte-num">08</span><h2>Webhooks y pagos</h2></header>
+<div class="parte-intro">
+<p>Un webhook es un aviso que otro sistema le manda a tu app cuando pasa algo: Mercado Pago avisa que un pago se aprobó, Stripe que se renovó una suscripción. Son la parte más delicada de cualquier sistema que cobra, porque si fallan, cobrás y no lo registrás, o lo registrás dos veces. Estas cuatro reglas valen para cualquier proveedor.</p>
+</div>
+<article class="ficha" id="firma" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#firma">Verificar que el aviso es de quien dice ser</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Cualquiera puede mandarle un pedido a tu URL de webhook.</p>
+<div class="cuerpo">
+<p>La dirección de tu webhook es pública. Si no verificás nada, alguien puede mandar un "pago aprobado" falso y tu app entrega el producto. Los proveedores firman cada aviso con una clave secreta que solo conocen ellos y vos: Mercado Pago la manda en el encabezado <code>x-signature</code>, Stripe en <code>Stripe-Signature</code>. Lo primero que hace tu webhook es verificar esa firma; si no coincide, rechaza el aviso.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Todo webhook verifica la firma del proveedor (x-signature en Mercado Pago, Stripe-Signature en Stripe) antes de hacer cualquier cosa. Si no coincide, se rechaza.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Mercado Pago, <a href="https://www.mercadopago.com.ar/developers/es/docs/your-integrations/notifications/webhooks">webhooks</a> (validación con <code>x-signature</code>); Stripe, <a href="https://docs.stripe.com/webhooks">webhooks</a> ("Verify events are sent from Stripe").</p>
+</article>
+<article class="ficha" id="responder-rapido" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#responder-rapido">Responder rápido y procesar después</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Si tardás en contestar, el proveedor piensa que no llegó y lo vuelve a mandar.</p>
+<div class="cuerpo">
+<p>Cada proveedor espera una respuesta exitosa en poco tiempo. Mercado Pago da 22 segundos para responder con 200 o 201; si no, reintenta cada 15 minutos. Stripe pide devolver un 2xx antes de cualquier lógica pesada. Así que el webhook verifica, guarda lo recibido, responde, y el trabajo largo (mandar mails, generar la factura) se hace aparte.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>El webhook verifica la firma, guarda el aviso y responde 200 enseguida. Lo pesado (mails, facturas) se hace después, fuera de la respuesta.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Mercado Pago, documentación de webhooks (22 segundos, HTTP 200 o 201, reintentos cada 15 minutos); Stripe: "Quickly return a successful status code (2xx) before any complex logic".</p>
+</article>
+<article class="ficha" id="idempotencia" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#idempotencia">Procesar cada aviso una sola vez</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">El mismo aviso puede llegar dos veces, y no puede cobrar ni registrar dos veces.</p>
+<div class="cuerpo">
+<p>Por los reintentos, el mismo aviso puede llegar más de una vez. Stripe lo dice explícitamente. Si tu código suma el pago cada vez que llega, un cliente termina con dos cargos registrados o dos productos entregados. Que una operación repetida dé el mismo resultado que hacerla una vez se llama <strong>idempotencia</strong>.</p>
+<p>La forma estándar: guardar el id de cada aviso procesado en una tabla con una restricción de unicidad. Si llega uno que ya está, se responde 200 y no se hace nada más.</p>
+</div>
+
+<figure class="diagrama">
+<svg viewBox="0 0 720 250" role="img" aria-label="Un webhook de pago: se verifica la firma, se busca el id en la tabla de eventos procesados, si ya estaba se responde 200 sin hacer nada, y si no, se procesa una sola vez">
+  <defs>
+    <marker id="fl-wh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-flecha"/></marker>
+    <marker id="fl-wh2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-flecha-acc"/></marker>
+  </defs>
+  <rect x="10" y="84" width="130" height="64" rx="14" class="d-caja-az"/>
+  <text x="75" y="112" text-anchor="middle" font-size="15" font-weight="800">Llega el aviso</text>
+  <text x="75" y="132" text-anchor="middle" font-size="12" class="d-sub">puede ser repetido</text>
+  <rect x="176" y="84" width="130" height="64" rx="14" class="d-caja"/>
+  <text x="241" y="112" text-anchor="middle" font-size="15" font-weight="800">¿Firma válida?</text>
+  <text x="241" y="132" text-anchor="middle" font-size="12" class="d-sub">si no, se rechaza</text>
+  <rect x="342" y="84" width="150" height="64" rx="14" class="d-caja"/>
+  <text x="417" y="112" text-anchor="middle" font-size="15" font-weight="800">¿Ya lo procesé?</text>
+  <text x="417" y="132" text-anchor="middle" font-size="12" class="d-sub">busco su id guardado</text>
+  <rect x="540" y="18" width="170" height="64" rx="14" class="d-caja"/>
+  <text x="625" y="46" text-anchor="middle" font-size="15" font-weight="800">Sí: respondo 200</text>
+  <text x="625" y="66" text-anchor="middle" font-size="12" class="d-sub">y no hago nada más</text>
+  <rect x="540" y="150" width="170" height="80" rx="14" class="d-caja-acc"/>
+  <text x="625" y="178" text-anchor="middle" font-size="15" font-weight="800">No: guardo el id</text>
+  <text x="625" y="198" text-anchor="middle" font-size="12" class="d-sub">respondo 200 y proceso</text>
+  <text x="625" y="216" text-anchor="middle" font-size="12" class="d-sub">una sola vez</text>
+  <path d="M140 116 H172" class="d-linea" marker-end="url(#fl-wh)"/>
+  <path d="M306 116 H338" class="d-linea" marker-end="url(#fl-wh)"/>
+  <path d="M492 104 C 515 80 515 60 536 52" class="d-linea" marker-end="url(#fl-wh)"/>
+  <path d="M492 128 C 515 160 515 180 536 188" class="d-linea-acc" marker-end="url(#fl-wh2)"/>
+</svg>
+<figcaption>La tabla de eventos procesados es lo que hace que un aviso repetido no cobre ni registre dos veces.</figcaption>
+</figure>
+
+<figure class="cod"><div class="cod-cab"><span class="cod-tono">app/api/webhooks/pagos/route.ts</span><button class="copiar" type="button" data-copiar>Copiar</button></div><pre><code><span class="tk-k">export</span> <span class="tk-k">async</span> <span class="tk-k">function</span> POST(req: Request) {
+  <span class="tk-k">const</span> cuerpo = <span class="tk-k">await</span> req.text();
+  <span class="tk-k">if</span> (!firmaValida(req.headers, cuerpo)) <span class="tk-k">return</span> <span class="tk-k">new</span> Response(<span class="tk-s">&quot;firma inválida&quot;</span>, { status: <span class="tk-n">401</span> });
+
+  <span class="tk-k">const</span> aviso = AvisoDePago.parse(JSON.parse(cuerpo));
+  <span class="tk-c">// eventos_procesados.id es primary key: un id repetido no entra</span>
+  <span class="tk-k">const</span> { error } = <span class="tk-k">await</span> db.<span class="tk-k">from</span>(<span class="tk-s">&quot;eventos_procesados&quot;</span>).insert({ id: aviso.id });
+  <span class="tk-k">if</span> (error?.code === <span class="tk-s">&quot;23505&quot;</span>) <span class="tk-k">return</span> <span class="tk-k">new</span> Response(<span class="tk-s">&quot;ya procesado&quot;</span>, { status: <span class="tk-n">200</span> });
+  <span class="tk-k">if</span> (error) <span class="tk-k">throw</span> error;
+
+  <span class="tk-k">await</span> encolarProcesamiento(aviso.id); <span class="tk-c">// lo pesado, aparte</span>
+  <span class="tk-k">return</span> <span class="tk-k">new</span> Response(<span class="tk-s">&quot;ok&quot;</span>, { status: <span class="tk-n">200</span> });
+}</code></pre></figure>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Cada webhook guarda el id del aviso en una tabla con clave única y no procesa dos veces el mismo id.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Stripe, webhooks: "Webhook endpoints might occasionally receive the same event more than once. You can guard against duplicated event receipts by logging the event IDs you've processed". El código 23505 es el de violación de unicidad en Postgres.</p>
+</article>
+<article class="ficha" id="estado-real" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#estado-real">Consultar el estado real, no confiar en el orden</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">El aviso dice que algo pasó; el estado actual se pregunta.</p>
+<div class="cuerpo">
+<p>Los avisos pueden llegar en otro orden del que ocurrieron (Stripe aclara que no garantiza el orden), y un aviso viejo puede llegar después de uno nuevo. Por eso, en vez de cambiar el estado según lo que dice cada aviso, conviene usarlo como señal: "algo cambió en el pago 123", y consultar a la API del proveedor cómo está ese pago ahora. Mercado Pago recomienda justamente eso: después de recibir la notificación, pedir el recurso completo a su API.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Al recibir un webhook, consultá a la API del proveedor el estado actual del pago antes de actualizar nada. No dependas del orden en que llegan los avisos.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Stripe, webhooks: "Stripe doesn't guarantee the delivery of events in the order that they're generated"; Mercado Pago, documentación de webhooks (consultar el recurso notificado en su API).</p>
+</article>
+</section>
+<section class="parte" id="probar" data-parte>
+<header class="parte-cab"><span class="parte-num">09</span><h2>Probar</h2></header>
+<div class="parte-intro">
+<p>Si hay una sola parte de este manual que vale la pena aplicar ya, es esta. La guía de Anthropic la pone primera entre sus recomendaciones: darle a Claude una forma de comprobar lo que hizo es lo que separa una sesión que tenés que vigilar de una que podés dejar trabajando.</p>
+</div>
+<article class="ficha" id="comprobar" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#comprobar">Que Claude pueda comprobar lo que hizo</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Claude da algo por terminado cuando le parece que está bien. Una prueba le dice si de verdad lo está.</p>
+<div class="cuerpo">
+<p>Sin nada que correr, "parece terminado" es la única señal que tiene Claude, y el que encuentra los errores sos vos, uno por uno. Con una prueba (tests, que el proyecto compile sin errores de tipos, una captura para comparar con el diseño), Claude trabaja en ciclo: escribe, prueba, lee qué falló, corrige, hasta que pasa.</p>
+</div>
+
+<figure class="diagrama">
+<svg viewBox="0 0 720 220" role="img" aria-label="Ciclo de trabajo con una prueba: Claude escribe, corre la prueba, lee el resultado y corrige, hasta que pasa">
+  <defs>
+    <marker id="fl-ci" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-flecha"/></marker>
+    <marker id="fl-ci2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-flecha-acc"/></marker>
+  </defs>
+  <rect x="20" y="70" width="130" height="60" rx="14" class="d-caja"/><text x="85" y="106" text-anchor="middle" font-size="16" font-weight="800">Escribe</text>
+  <rect x="200" y="70" width="150" height="60" rx="14" class="d-caja"/><text x="275" y="98" text-anchor="middle" font-size="16" font-weight="800">Corre la prueba</text><text x="275" y="117" text-anchor="middle" font-size="12" class="d-sub">tests, tipos, build</text>
+  <rect x="400" y="70" width="130" height="60" rx="14" class="d-caja"/><text x="465" y="106" text-anchor="middle" font-size="16" font-weight="800">¿Pasó?</text>
+  <rect x="580" y="70" width="120" height="60" rx="14" class="d-caja-acc"/><text x="640" y="98" text-anchor="middle" font-size="16" font-weight="800">Terminado</text><text x="640" y="117" text-anchor="middle" font-size="12" class="d-sub">con evidencia</text>
+  <path d="M150 100 H196" class="d-linea" marker-end="url(#fl-ci)"/>
+  <path d="M350 100 H396" class="d-linea" marker-end="url(#fl-ci)"/>
+  <path d="M530 100 H576" class="d-linea-acc" marker-end="url(#fl-ci2)"/><text x="553" y="90" text-anchor="middle" font-size="12" font-weight="700">sí</text>
+  <path d="M465 130 C 465 190, 85 190, 85 134" class="d-linea" marker-end="url(#fl-ci)"/>
+  <text x="275" y="196" text-anchor="middle" font-size="13" font-weight="700">no: lee qué falló y corrige</text>
+</svg>
+<figcaption>Sin una prueba que pueda correr, el único que cierra este ciclo sos vos, revisando a mano.</figcaption>
+</figure>
+
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code>armá la función que valida el CUIT</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code>armá validarCuit. Casos: 20-12345678-6 es válido, 20-12345678-0 no,
+&quot;abc&quot; no. Escribí los tests primero, correlos, y no termines hasta que pasen.</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Antes de dar algo por terminado, corré los tests, el chequeo de tipos y el linter, y mostrame el resultado.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente"><a href="https://code.claude.com/docs/en/best-practices">Best practices de Claude Code</a>: "Claude stops when the work looks done. Without a check it can run, 'looks done' is the only signal available, and you become the verification loop".</p>
+</article>
+<article class="ficha" id="piramide" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#piramide">Tipos de tests: la pirámide</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Muchos tests chicos y rápidos, algunos medianos y pocos de punta a punta.</p>
+<div class="cuerpo">
+<p>Hay tres tamaños de test. Los <strong>unitarios</strong> prueban una función sola (¿<code>calcularTotalConIva</code> suma bien?); son rápidos y se pueden tener cientos. Los de <strong>integración</strong> prueban varias partes juntas (¿se guarda el turno en la base?). Los de <strong>punta a punta</strong> abren un navegador y hacen lo que haría un usuario (entrar, sacar un turno, pagar). La recomendación clásica es tener de los tres, y menos mientras más arriba.</p>
+</div>
+
+<figure class="diagrama">
+<svg viewBox="0 0 720 260" role="img" aria-label="Pirámide de tests: abajo muchos tests unitarios, en el medio algunos de integración, arriba pocos de punta a punta">
+  <path d="M260 20 L350 90 L170 90 Z" class="d-caja-acc"/>
+  <path d="M170 96 L350 96 L420 160 L100 160 Z" class="d-caja-az"/>
+  <path d="M100 166 L420 166 L500 240 L20 240 Z" class="d-caja"/>
+  <text x="260" y="74" text-anchor="middle" font-size="13.5" font-weight="800">Punta a punta</text>
+  <text x="260" y="134" text-anchor="middle" font-size="15" font-weight="800">Integración</text>
+  <text x="260" y="210" text-anchor="middle" font-size="16" font-weight="800">Unitarios</text>
+  <text x="520" y="52" font-size="13" font-weight="700">Pocos y lentos</text>
+  <text x="520" y="70" font-size="12.5" class="d-sub">el recorrido real, en un navegador</text>
+  <text x="520" y="122" font-size="13" font-weight="700">Algunos</text>
+  <text x="520" y="140" font-size="12.5" class="d-sub">partes juntas, por ejemplo con la base</text>
+  <text x="520" y="196" font-size="13" font-weight="700">Muchos y rápidos</text>
+  <text x="520" y="214" font-size="12.5" class="d-sub">una función sola</text>
+</svg>
+<figcaption>Mientras más arriba, menos tests: los de abajo son baratos y rápidos; los de arriba prueban el recorrido completo pero tardan y se rompen más.</figcaption>
+</figure>
+
+<p class="fuente">Ham Vocke, <a href="https://martinfowler.com/articles/practical-test-pyramid.html">"The Practical Test Pyramid"</a> (2018), sobre la pirámide de Mike Cohn: "Write tests with different granularity"; "The more high-level you get the fewer tests you should have".</p>
+</article>
+<article class="ficha" id="que-testear" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#que-testear">Qué testear: lo que duele si falla</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">No hace falta testear todo. Lo crítico, sí o sí.</p>
+<div class="cuerpo">
+<p>Buscar el cien por ciento de cobertura es caro y no garantiza nada. Lo que conviene cubrir siempre es lo que más duele si se rompe:</p>
+<ul>
+<li>Cobros y cálculos de plata.</li>
+<li>Permisos: quién puede ver y cambiar qué.</li>
+<li>Las reglas del negocio (vencimientos, descuentos, cupos).</li>
+<li>Todo error que ya apareció una vez: antes de arreglarlo, un test que lo reproduzca, así no vuelve.</li>
+</ul>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Lo crítico tiene tests: cobros, cálculos, permisos y reglas del negocio. Cada error que se arregla viene con un test que lo reproduce.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+<article class="ficha" id="tdd" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#tdd">Escribir el test antes que el código</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Primero el test que falla, después el código que lo hace pasar.</p>
+<div class="cuerpo">
+<p>Es lo que se conoce como TDD (desarrollo guiado por tests), de Kent Beck: rojo (un test que falla porque la funcionalidad no existe), verde (el código mínimo para que pase), y refactor (ordenar con el test como red). Con Claude funciona especialmente bien, porque el test es una definición exacta de lo que querés, y no deja lugar a que interprete.</p>
+<p>Un truco de la guía de Anthropic: que una sesión escriba los tests y otra, nueva, escriba el código para pasarlos. La segunda no puede "acomodar" los tests a lo que hizo.</p>
+</div>
+<p class="fuente">Kent Beck, <em>Test-Driven Development: By Example</em> (2002); <a href="https://code.claude.com/docs/en/best-practices">Best practices de Claude Code</a>: "have one Claude write tests, then another write code to pass them".</p>
+</article>
+<article class="ficha" id="e2e" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#e2e">Tests de punta a punta con Playwright</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Un robot que usa tu app como un cliente, antes que el cliente.</p>
+<div class="cuerpo">
+<p>Playwright abre un navegador de verdad y sigue un recorrido: entra, completa el formulario, aprieta el botón y verifica que aparezca lo esperado. Son lentos, así que se reservan para los dos o tres recorridos que no pueden fallar nunca: registrarse, comprar, el flujo principal del negocio.</p>
+</div>
+<figure class="cod"><div class="cod-cab"><span class="cod-tono">e2e/turnos.spec.ts</span><button class="copiar" type="button" data-copiar>Copiar</button></div><pre><code><span class="tk-k">import</span> { test, expect } <span class="tk-k">from</span> <span class="tk-s">&quot;@playwright/test&quot;</span>;
+
+test(<span class="tk-s">&quot;un paciente saca un turno&quot;</span>, <span class="tk-k">async</span> ({ page }) =&gt; {
+  <span class="tk-k">await</span> page.goto(<span class="tk-s">&quot;/turnos&quot;</span>);
+  <span class="tk-k">await</span> page.getByRole(<span class="tk-s">&quot;button&quot;</span>, { name: <span class="tk-s">&quot;Lunes 10:00&quot;</span> }).click();
+  <span class="tk-k">await</span> page.getByLabel(<span class="tk-s">&quot;Email&quot;</span>).fill(<span class="tk-s">&quot;prueba@ejemplo.com&quot;</span>);
+  <span class="tk-k">await</span> page.getByRole(<span class="tk-s">&quot;button&quot;</span>, { name: <span class="tk-s">&quot;Confirmar turno&quot;</span> }).click();
+  <span class="tk-k">await</span> expect(page.getByText(<span class="tk-s">&quot;Turno confirmado&quot;</span>)).toBeVisible();
+});</code></pre></figure>
+</article>
+<article class="ficha" id="ci" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#ci">Que las pruebas corran solas en cada pull request</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Si no corre sola, un día alguien se la saltea.</p>
+<div class="cuerpo">
+<p>La integración continua (CI) es hacer que, cada vez que alguien abre un pull request, se corran automáticamente los tests, el chequeo de tipos y el linter. En GitHub se hace con GitHub Actions. Si algo falla, el pull request queda marcado en rojo y no se mezcla a main hasta arreglarlo. Es la red que atrapa lo que se escapó en la revisión.</p>
+</div>
+<figure class="cod"><div class="cod-cab"><span class="cod-tono">Qué corre en cada pull request</span><button class="copiar" type="button" data-copiar>Copiar</button></div><pre><code><span class="tk-c"># .github/workflows/pruebas.yml (lo que hace, en criollo)</span>
+<span class="tk-c"># cada vez que se abre o actualiza un pull request:</span>
+<span class="tk-k">npm</span> ci              <span class="tk-c"># instala exactamente las versiones del lockfile</span>
+<span class="tk-k">npx</span> tsc --noEmit    <span class="tk-c"># chequeo de tipos</span>
+<span class="tk-k">npm</span> run lint        <span class="tk-c"># linter</span>
+<span class="tk-k">npm</span> test            <span class="tk-c"># tests</span></code></pre></figure>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Mantené verdes las pruebas de CI. No mezcles a main un pull request con el chequeo en rojo.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+</section>
+<section class="parte" id="cambiar" data-parte>
+<header class="parte-cab"><span class="parte-num">10</span><h2>Cambiar sin romper</h2></header>
+<div class="parte-intro">
+<p>El código no se escribe una vez: se cambia todo el tiempo. Estas reglas son sobre cómo cambiar sin que cada cambio sea una apuesta.</p>
+</div>
+<article class="ficha" id="refactor" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#refactor">Refactorizar: ordenar sin cambiar lo que hace</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Mismo comportamiento, mejor estructura, de a pasos chicos.</p>
+<div class="cuerpo">
+<p>Refactorizar es cambiar cómo está escrito el código para que sea más fácil de entender y de modificar, sin cambiar lo que hace. Se hace en pasos chicos, con los tests pasando después de cada uno: si algo se rompe, sabés exactamente qué paso fue. Un refactor grande de una sola vez es la forma más común de romper algo sin saber dónde.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code>Refactorizá el módulo de turnos para separar la lógica de la pantalla.
+Hacelo en pasos chicos, corré los tests después de cada uno
+y no cambies ningún comportamiento.</code></pre></figure>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Los refactors se hacen en pasos chicos, con los tests pasando después de cada uno, y sin cambiar comportamiento.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Martin Fowler, <em>Refactoring</em> (2.ª ed., 2018): "a change made to the internal structure of software to make it easier to understand and cheaper to modify without changing its observable behavior".</p>
+</article>
+<article class="ficha" id="no-mezclar" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#no-mezclar">No mezclar ordenar con agregar</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">O estás refactorizando, o estás agregando algo. Nunca las dos a la vez.</p>
+<div class="cuerpo">
+<p>Kent Beck lo llama los dos sombreros: en un momento tenés puesto el de agregar funcionalidad, en otro el de ordenar, y nunca los dos. Si en el mismo cambio movés código y además cambiás lo que hace, el que revisa no puede distinguir una cosa de la otra, y si algo se rompe no sabés si fue el orden o la novedad.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Claude muchas veces "aprovecha" para ordenar cosas mientras hace lo que le pediste. Pedile que no: que lo proponga aparte.</p></div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>No mezcles refactor con funcionalidad nueva en el mismo cambio. Si ves algo para ordenar, proponelo aparte.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Kent Beck, citado en Martin Fowler, <em>Refactoring</em>, capítulo 2 ("The Two Hats").</p>
+</article>
+<article class="ficha" id="cambios-chicos" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#cambios-chicos">Cambios chicos, en una rama, revisados</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Un pull request que se revisa en diez minutos se revisa bien; uno de dos mil líneas no lo revisa nadie.</p>
+<div class="cuerpo">
+<p>Como vimos en el video de Git: cada cambio en su rama, un commit cada vez que algo anda, y un pull request por cosa. Los cambios chicos se entienden, se revisan de verdad, y si algo sale mal se vuelve atrás sin perder lo demás. Las guías de revisión de código de Google recomiendan exactamente esto.</p>
+</div>
+<div class="con-claude"><span class="rotulo">Con Claude</span><p>Pedile a Claude una cosa por vez. "Hacé el login, los reportes y arreglá el formulario" termina en un cambio enorme que nadie puede revisar.</p></div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Trabajá en una rama, nunca directo en main. Un pull request por cambio, chico y con una descripción de qué y por qué.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+<p class="fuente">Google, <a href="https://google.github.io/eng-practices/review/developer/small-cls.html">Engineering Practices: Small CLs</a>.</p>
+</article>
+<article class="ficha" id="boy-scout" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#boy-scout">Dejarlo un poco mejor, con límite</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Si tocás un archivo, que quede un poco más prolijo de lo que estaba. Un poco.</p>
+<div class="cuerpo">
+<p>Es la regla del boy scout, que popularizó Robert C. Martin: dejar el campamento más limpio de lo que lo encontraste. Un nombre mejor, una función partida en dos. Ojo con no convertirla en excusa para un refactor enorme dentro de otro cambio: ahí choca con la ficha anterior. Mejoras chicas, en el mismo archivo que ya estabas tocando.</p>
+</div>
+<p class="fuente">Robert C. Martin, <em>Clean Code</em>, capítulo 1.</p>
+</article>
+</section>
+<section class="parte" id="automatico" data-parte>
+<header class="parte-cab"><span class="parte-num">11</span><h2>Que lo haga la máquina</h2></header>
+<div class="parte-intro">
+<p>Todo lo que se puede chequear automáticamente no tendría que depender de que alguien se acuerde. Ni vos ni Claude.</p>
+</div>
+<article class="ficha" id="linter" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#linter">Linter: el que marca los errores tontos</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Una revisión automática que encuentra errores antes de que corras el código.</p>
+<div class="cuerpo">
+<p>Un linter, como ESLint, lee el código y marca problemas típicos: variables que no se usan, promesas sin <code>await</code>, reglas de React mal aplicadas. Next.js ya trae su configuración. Lo importante es que se corra siempre: en la compu, en CI y después de los cambios de Claude.</p>
+</div>
+<div class="regla"><span class="rotulo">Para tu CLAUDE.md</span><p data-texto>Corré el linter (npm run lint) después de cada cambio y dejalo sin errores.</p><button class="copiar" type="button" data-copiar>Copiar</button></div>
+</article>
+<article class="ficha" id="formateador" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#formateador">Formateador: nunca más discutir comillas</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Que el formato lo decida una herramienta, no una persona.</p>
+<div class="cuerpo">
+<p>Prettier reescribe el código con un formato fijo: sangría, comillas, saltos de línea. Así todo el proyecto se ve igual sin que nadie lo piense, y los cambios en un pull request muestran solo lo que importa. Con un formateador, las reglas de formato ni siquiera hace falta escribirlas en el CLAUDE.md.</p>
+</div>
+</article>
+<article class="ficha" id="hooks" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#hooks">Hooks: lo obligatorio, que pase sí o sí</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">El CLAUDE.md es un consejo; un hook es una orden que se cumple siempre.</p>
+<div class="cuerpo">
+<p>Lo que escribís en el CLAUDE.md, Claude lo tiene en cuenta, pero puede saltearlo. Un hook es un comando que Claude Code ejecuta automáticamente en ciertos momentos, por ejemplo después de cada edición, sin depender de que Claude decida hacerlo. Sirve para lo que tiene que pasar siempre: formatear cada archivo que toca, correr el linter, o bloquear que edite el <code>.env</code>. Se configuran en <code>.claude/settings.json</code>.</p>
+<p>Este es el ejemplo de la documentación oficial: después de cada edición, corre Prettier sobre el archivo que Claude acaba de tocar.</p>
+</div>
+<figure class="cod"><div class="cod-cab"><span class="cod-tono">.claude/settings.json</span><button class="copiar" type="button" data-copiar>Copiar</button></div><pre><code>{
+  <span class="tk-s">&quot;hooks&quot;</span>: {
+    <span class="tk-s">&quot;PostToolUse&quot;</span>: [
+      {
+        <span class="tk-s">&quot;matcher&quot;</span>: <span class="tk-s">&quot;Edit|Write&quot;</span>,
+        <span class="tk-s">&quot;hooks&quot;</span>: [
+          { <span class="tk-s">&quot;type&quot;</span>: <span class="tk-s">&quot;command&quot;</span>, <span class="tk-s">&quot;command&quot;</span>: <span class="tk-s">&quot;jq -r &#x27;.tool_input.file_path&#x27; | xargs npx prettier --write&quot;</span> }
+        ]
+      }
+    ]
+  }
+}</code></pre></figure>
+<p class="fuente">Claude Code, <a href="https://code.claude.com/docs/en/hooks-guide">guía de hooks</a>: "deterministic control: certain actions always happen rather than relying on the LLM to choose to run them". La misma guía trae el ejemplo de bloquear ediciones al <code>.env</code> con un hook <code>PreToolUse</code>.</p>
+</article>
+</section>
+<section class="parte" id="con-claude" data-parte>
+<header class="parte-cab"><span class="parte-num">12</span><h2>Trabajar con Claude</h2></header>
+<div class="parte-intro">
+<p>Las reglas de código son la mitad. La otra mitad es cómo le pedís las cosas. Todo lo de esta parte sale de la guía de buenas prácticas de Anthropic, probado en el trabajo diario.</p>
+</div>
+<article class="ficha" id="explorar-planear" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#explorar-planear">Explorar, planear y recién después codear</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Si Claude salta directo a escribir, puede resolver muy bien el problema equivocado.</p>
+<div class="cuerpo">
+<p>La guía de Anthropic recomienda cuatro pasos para cualquier cosa que no sea trivial:</p>
+<ol>
+<li><strong>Explorar</strong>: en modo Plan, Claude lee el código y responde preguntas sin tocar nada.</li>
+<li><strong>Planear</strong>: le pedís un plan concreto (qué archivos cambian, cómo) y lo corregís.</li>
+<li><strong>Implementar</strong>: recién ahí sale del modo Plan y escribe, contrastando con su plan.</li>
+<li><strong>Guardar</strong>: commit con un mensaje claro y pull request.</li>
+</ol>
+<p>Para algo chico (un texto, un error obvio de una línea) no hace falta: si el cambio se describe en una oración, que lo haga directo.</p>
+</div>
+<p class="fuente"><a href="https://code.claude.com/docs/en/best-practices">Best practices de Claude Code</a>, "Explore first, then plan, then code": "If you could describe the diff in one sentence, skip the plan".</p>
+</article>
+<article class="ficha" id="contexto" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#contexto">Pedidos concretos: qué, dónde y cómo saber que anda</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Claude infiere mucho, pero no lee la mente.</p>
+<div class="cuerpo">
+<p>Un buen pedido dice qué querés, dónde mirar y cómo se comprueba. Cuanto más preciso, menos idas y vueltas. Si describís un error, contá el síntoma, dónde creés que está y qué sería "arreglado".</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code>arreglá el login</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code>Cuando la sesión vence, el login falla y queda la pantalla en blanco.
+Fijate en src/auth/, sobre todo cómo se renueva el token.
+Escribí un test que reproduzca el error, después arreglalo y mostrame los tests pasando.</code></pre></figure>
+</div>
+<p class="fuente">Best practices de Claude Code, "Provide specific context in your prompts" (el ejemplo del login es de esa guía, adaptado).</p>
+</article>
+<article class="ficha" id="ejemplo" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#ejemplo">Señalarle un ejemplo que ya existe</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">"Hacelo como está hecha tal pantalla" vale más que diez reglas.</p>
+<div class="cuerpo">
+<p>La forma más efectiva de que Claude respete las convenciones del proyecto es mostrarle una. Si ya hay una pantalla de clientes bien hecha y ahora necesitás la de proveedores, decíselo: que mire cómo está hecha y siga el mismo patrón. Así no inventa una estructura nueva.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code>Hacé la pantalla de proveedores siguiendo cómo está hecha la de clientes
+(src/clientes/). Misma estructura de carpetas, mismo manejo de errores
+y mismos componentes de tabla. No sumes librerías.</code></pre></figure>
+</div>
+<p class="fuente">Best practices de Claude Code: "Reference existing patterns. Point Claude to patterns in your codebase".</p>
+</article>
+<article class="ficha" id="una-tarea" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#una-tarea">Una tarea por sesión</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Una sesión con cinco temas mezclados trabaja peor que cinco sesiones limpias.</p>
+<div class="cuerpo">
+<p>Todo lo que pasa en una sesión ocupa el contexto: lo que leyó, lo que probó, lo que salió mal. Cuando terminás una tarea y empezás otra que no tiene que ver, abrí una sesión nueva (en la terminal, también sirve <code>/clear</code>). Lo que tenga que sobrevivir, que quede escrito en el CLAUDE.md o en el código, como vimos en el video de organización.</p>
+</div>
+<p class="fuente">Best practices de Claude Code: "/clear: reset context between unrelated tasks. Long sessions with irrelevant context can reduce performance".</p>
+</article>
+<article class="ficha" id="corregir" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#corregir">Corregir temprano, y saber cuándo empezar de nuevo</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">Si lo corregiste dos veces en lo mismo y sigue mal, empezá de cero con un pedido mejor.</p>
+<div class="cuerpo">
+<p>Apenas ves que va para el lado equivocado, frenalo (con Esc o el botón de detener) y redirigilo: cuanto antes, mejor. Pero si ya lo corregiste más de dos veces en el mismo punto, el contexto está lleno de intentos fallidos y cada corrección empeora las cosas. Ahí conviene una sesión limpia con un pedido que ya incluya lo que aprendiste.</p>
+</div>
+<p class="fuente">Best practices de Claude Code: "If you've corrected Claude more than twice on the same issue in one session, the context is cluttered with failed approaches".</p>
+</article>
+<article class="ficha" id="evidencia" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#evidencia">Pedir evidencia, no un "listo"</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">"Ya está" no es una prueba; la salida de los tests, sí.</p>
+<div class="cuerpo">
+<p>Pedile que te muestre qué corrió y qué dio: la salida de los tests, el comando que ejecutó, una captura de la pantalla. Revisar evidencia es mucho más rápido que volver a probar todo vos, y sirve también para las sesiones que no estuviste mirando.</p>
+</div>
+<p class="fuente">Best practices de Claude Code: "Have Claude show evidence rather than asserting success".</p>
+</article>
+<article class="ficha" id="revisar" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#revisar">Revisar el diff, y una segunda mirada</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Leé lo que cambió antes de aceptarlo. Siempre.</p>
+<div class="cuerpo">
+<p>El resumen que escribe Claude cuenta lo que intentó hacer; el diff muestra lo que hizo. Leelo entero, con <a href="#listas">la lista de control</a> al lado. Para cambios grandes, una segunda revisión ayuda: en Claude Code, <code>/code-review</code> revisa los cambios buscando errores en un contexto aparte, sin el sesgo de quien los escribió.</p>
+<p>Ojo con seguir cada sugerencia a ciegas. La guía de Anthropic avisa que un revisor al que le piden encontrar problemas casi siempre encuentra alguno, y perseguirlos todos termina en agregar capas y código defensivo: justo lo que dice <a href="#yagni">YAGNI</a> que no hagas. Quedate con lo que afecta que funcione bien.</p>
+</div>
+<p class="fuente">Best practices de Claude Code, "Add an adversarial review step": "Chasing every finding leads to over-engineering".</p>
+</article>
+<article class="ficha" id="subagentes" data-nivel="avanzado">
+<header class="ficha-cab"><h3><a href="#subagentes">Subagentes para investigar</a></h3><span class="nivel nivel-avanzado">Avanzado</span></header>
+<p class="frase">Que otro lea los cien archivos y te traiga el resumen.</p>
+<div class="cuerpo">
+<p>Cuando hay que investigar algo grande ("¿cómo maneja la app los permisos?"), Claude lee muchos archivos y llena el contexto antes de empezar a trabajar. Pedile que use un subagente: investiga en un contexto aparte y vuelve solo con el resumen, y la sesión principal queda limpia para el cambio.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code>Usá un subagente para investigar cómo se manejan los permisos en la app
+y si ya hay algo para roles. Después, con eso, proponeme el plan.</code></pre></figure>
+</div>
+<p class="fuente">Best practices de Claude Code, "Use subagents for investigation".</p>
+</article>
+</section>
+<section class="parte" id="pedirselo" data-parte>
+<header class="parte-cab"><span class="parte-num">13</span><h2>Cómo se lo pedís</h2></header>
+<div class="parte-intro">
+<p>Todo lo anterior sirve si Claude lo tiene presente en cada sesión. Para eso está el CLAUDE.md, con una condición: reglas concretas, no buenas intenciones.</p>
+</div>
+<article class="ficha" id="reglas-concretas" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#reglas-concretas">Reglas concretas, no "escribí código limpio"</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Claude ya conoce Clean Code y SOLID. Lo que no sabe es cómo los aplicás vos.</p>
+<div class="cuerpo">
+<p>Poner "usá Clean Code" o "aplicá SOLID" en el CLAUDE.md no cambia nada: la guía de Anthropic lo pone literalmente en la lista de lo que no hay que incluir. Lo que sí cambia el resultado es la regla concreta que se puede cumplir o no: "nada de <code>any</code>", "la plata en centavos", "los componentes no llaman a la base". Para cada línea, la pregunta es: si la saco, ¿Claude se equivocaría? Si no, sobra.</p>
+<p>Y que el archivo no se vuelva enorme: si está demasiado largo, las reglas importantes se pierden entre las demás. Por eso el bloque de abajo está agrupado y es lo esencial.</p>
+</div>
+<div class="ejemplos">
+<figure class="cod cod-mal"><div class="cod-cab"><span class="cod-tono">Así no</span></div><pre><code><span class="tk-p">-</span> Escribí código limpio y mantenible.
+<span class="tk-p">-</span> Seguí los principios SOLID.
+<span class="tk-p">-</span> Usá buenas prácticas de seguridad.</code></pre></figure>
+<figure class="cod cod-bien"><div class="cod-cab"><span class="cod-tono">Así sí</span></div><pre><code><span class="tk-p">-</span> No uses any.
+<span class="tk-p">-</span> La plata va en centavos, como entero.
+<span class="tk-p">-</span> Cada Server Action verifica quién la llama y si el recurso le pertenece.</code></pre></figure>
+</div>
+<p class="fuente"><a href="https://code.claude.com/docs/en/best-practices">Best practices de Claude Code</a>, tabla de qué incluir: "Exclude: Self-evident practices like 'write clean code'"; "For each line, ask: Would removing this cause Claude to make mistakes?".</p>
+</article>
+<article class="ficha" id="donde-va" data-nivel="importante">
+<header class="ficha-cab"><h3><a href="#donde-va">Qué va en el CLAUDE.md y qué va en otro lado</a></h3><span class="nivel nivel-importante">Importante</span></header>
+<p class="frase">No todo es una regla del CLAUDE.md.</p>
+<div class="cuerpo">
+<p>El CLAUDE.md se lee en cada sesión, así que conviene que tenga solo lo que vale siempre. Lo demás tiene su lugar:</p>
+</div>
+
+<div class="tabla-wrap"><table>
+  <thead><tr><th>Dónde</th><th>Qué va</th><th>Ejemplo</th></tr></thead>
+  <tbody>
+    <tr><td>CLAUDE.md</td><td>Reglas que valen siempre en el proyecto y que Claude no puede adivinar</td><td>"La plata va en centavos"</td></tr>
+    <tr><td>Skill</td><td>Un procedimiento que se usa a veces, con sus pasos</td><td>Cómo agregar una pantalla nueva al panel</td></tr>
+    <tr><td>Hook</td><td>Lo que tiene que pasar siempre, sin excepción</td><td>Formatear cada archivo que Claude edita</td></tr>
+    <tr><td>CI</td><td>Lo que tiene que estar bien antes de mezclar a main</td><td>Tests, tipos y linter en cada pull request</td></tr>
+    <tr><td>Este manual</td><td>El porqué, para vos y tu equipo</td><td>Por qué los webhooks tienen que ser idempotentes</td></tr>
+  </tbody>
+</table></div>
+
+<p class="fuente">Best practices de Claude Code: "For domain knowledge or workflows that are only relevant sometimes, use skills instead"; "Use hooks for actions that must happen every time with zero exceptions".</p>
+</article>
+<article class="ficha" id="bloque-claude-md" data-nivel="esencial">
+<header class="ficha-cab"><h3><a href="#bloque-claude-md">El bloque para tu CLAUDE.md</a></h3><span class="nivel nivel-esencial">Esencial</span></header>
+<p class="frase">Todo este manual, en reglas que Claude puede cumplir. Copialo y adaptalo a tu proyecto.</p>
+<div class="cuerpo">
+<p>Es la recomendación de Atom para apps con Next.js, TypeScript y Supabase. Pegalo en el CLAUDE.md del proyecto y sacá lo que no aplique: si tu app no cobra, las reglas de webhooks sobran. Para cualquier regla, buscá su ficha en este manual con el buscador de arriba.</p>
+</div>
+<figure class="cod"><div class="cod-cab"><span class="cod-tono">CLAUDE.md</span><button class="copiar" type="button" data-copiar>Copiar</button></div><pre><code><span class="tk-k">## Cómo escribimos código</span>
+
+<span class="tk-k">### Antes de escribir</span>
+<span class="tk-p">-</span> Para tareas que tocan varios archivos, primero leé el código relevante y proponé un plan. No escribas hasta que lo apruebe.
+<span class="tk-p">-</span> Antes de crear algo nuevo, buscá si ya existe en el proyecto y reusalo.
+<span class="tk-p">-</span> Seguí las convenciones del proyecto: mirá cómo está hecho algo parecido y hacelo igual.
+<span class="tk-p">-</span> No instales librerías nuevas sin preguntarme. Primero usá lo que ya tiene el proyecto.
+
+<span class="tk-k">### Cómo escribirlo</span>
+<span class="tk-p">-</span> TypeScript en modo estricto. No uses any; si no sabés el tipo, usá unknown y validalo.
+<span class="tk-p">-</span> Nombres que digan qué son, en el idioma del negocio. Nada de abreviaturas (calc, tmp, d) ni nombres genéricos (data, info).
+<span class="tk-p">-</span> Cada función hace una sola cosa. Si valida, guarda y avisa, son tres funciones y una que las llama.
+<span class="tk-p">-</span> Resolvé primero los casos que cortan y salí (return temprano). Nada de más de dos niveles de if anidados.
+<span class="tk-p">-</span> Valores con significado en constantes con nombre (IVA, INTENTOS_MAXIMOS), no sueltos.
+<span class="tk-p">-</span> Los comentarios explican por qué, no qué.
+
+<span class="tk-k">### Dónde va cada cosa</span>
+<span class="tk-p">-</span> Los componentes solo muestran. La lógica del negocio vive en su módulo; solo la capa de datos habla con la base.
+<span class="tk-p">-</span> Organizá por funcionalidad (src/turnos, src/facturacion), no por tipo de archivo.
+<span class="tk-p">-</span> Cada regla del negocio (precios, impuestos, permisos) vive en un solo lugar.
+<span class="tk-p">-</span> Lo que habla con servicios de afuera (pagos, mails, IA) va en su propio módulo, y el resto de la app usa ese módulo.
+<span class="tk-p">-</span> Los componentes reciben solo las props que usan.
+
+<span class="tk-k">### Nada de más</span>
+<span class="tk-p">-</span> La solución más simple que resuelva lo pedido. No agregues opciones, parámetros, capas ni funciones que no pedí.
+<span class="tk-p">-</span> No mezcles refactor con funcionalidad nueva. Si ves algo para ordenar, proponelo aparte.
+<span class="tk-p">-</span> No optimices sin un problema medido.
+
+<span class="tk-k">### Datos y errores</span>
+<span class="tk-p">-</span> Validá con Zod todo lo que entra de afuera (formularios, parámetros, webhooks, respuestas de otras APIs).
+<span class="tk-p">-</span> La plata se guarda y se opera en centavos, como entero. Las fechas se guardan como timestamptz (UTC) y la zona horaria se aplica al mostrar.
+<span class="tk-p">-</span> Lo que tiene que hacerse junto (descontar stock y facturar) va en una sola transacción, con una función de la base.
+<span class="tk-p">-</span> Los cambios de base van siempre en una migración nueva. Nunca edites una migración que ya se aplicó.
+<span class="tk-p">-</span> No escondas errores: nada de catch vacíos. Errores esperados, mensaje claro al usuario; inesperados, se registran con contexto.
+<span class="tk-p">-</span> Si falta algo necesario (una variable de entorno), fallá enseguida con un mensaje que diga qué falta.
+
+<span class="tk-k">### Seguridad</span>
+<span class="tk-p">-</span> Nunca confíes en lo que llega del navegador. Cada Server Action y ruta de API verifica quién llama y si el recurso le pertenece.
+<span class="tk-p">-</span> Todas las tablas tienen RLS con políticas explícitas. La clave service_role solo se usa en el servidor.
+<span class="tk-p">-</span> Las claves van en variables de entorno, nunca en el código. NEXT_PUBLIC_ solo para valores públicos.
+<span class="tk-p">-</span> Nunca armes SQL ni comandos pegando texto del usuario.
+<span class="tk-p">-</span> Pedí a la base solo las columnas que usás y mandá al cliente solo lo que muestra.
+<span class="tk-p">-</span> Webhooks: verificá la firma, guardá el id del aviso con clave única, respondé 200 enseguida y consultá el estado real a la API del proveedor.
+
+<span class="tk-k">### Terminar</span>
+<span class="tk-p">-</span> Lo crítico (cobros, cálculos, permisos) tiene tests. Cada error que arreglás viene con un test que lo reproduce.
+<span class="tk-p">-</span> Antes de dar algo por terminado, corré los tests, el chequeo de tipos (npx tsc --noEmit) y el linter, y mostrame el resultado.
+<span class="tk-p">-</span> Trabajá en una rama, nunca directo en main. Commits chicos y un pull request por cambio.</code></pre></figure>
+</article>
+</section>
+<section class="parte" id="listas" data-parte>
+<header class="parte-cab"><span class="parte-num">14</span><h2>Listas de control</h2></header>
+<div class="parte-intro">
+<p>Para tener a mano mientras trabajás. Lo que marcás queda guardado en este navegador.</p>
+</div>
+<div class="listas"><div class="lista"><h3>Antes de pedirle algo</h3><label for="chk-antes-0"><input type="checkbox" id="chk-antes-0" data-check><span>Sé qué quiero que pase y cómo me voy a dar cuenta de que anda.</span></label>
+<label for="chk-antes-1"><input type="checkbox" id="chk-antes-1" data-check><span>Si toca varios archivos, le pedí un plan primero (modo Plan).</span></label>
+<label for="chk-antes-2"><input type="checkbox" id="chk-antes-2" data-check><span>Le dije qué archivos o qué pantalla mirar.</span></label>
+<label for="chk-antes-3"><input type="checkbox" id="chk-antes-3" data-check><span>Le señalé un ejemplo parecido que ya existe.</span></label>
+<label for="chk-antes-4"><input type="checkbox" id="chk-antes-4" data-check><span>Le di una forma de comprobarlo: un test, un caso de prueba, una captura.</span></label>
+<label for="chk-antes-5"><input type="checkbox" id="chk-antes-5" data-check><span>Es una sola cosa. Si son varias, van en pedidos separados.</span></label><button class="reiniciar" type="button" data-reiniciar>Desmarcar todo</button></div>
+<div class="lista"><h3>Antes de aceptar un cambio</h3><label for="chk-aceptar-0"><input type="checkbox" id="chk-aceptar-0" data-check><span>Corrió los tests, los tipos y el linter, y me mostró el resultado.</span></label>
+<label for="chk-aceptar-1"><input type="checkbox" id="chk-aceptar-1" data-check><span>Leí el diff entero, no solo el resumen de Claude.</span></label>
+<label for="chk-aceptar-2"><input type="checkbox" id="chk-aceptar-2" data-check><span>No agregó cosas que no pedí: opciones, librerías, archivos de más.</span></label>
+<label for="chk-aceptar-3"><input type="checkbox" id="chk-aceptar-3" data-check><span>No dejó claves, datos de prueba ni console.log olvidados.</span></label>
+<label for="chk-aceptar-4"><input type="checkbox" id="chk-aceptar-4" data-check><span>Si toca plata o permisos, tiene tests.</span></label>
+<label for="chk-aceptar-5"><input type="checkbox" id="chk-aceptar-5" data-check><span>No editó migraciones viejas ni el .env.</span></label>
+<label for="chk-aceptar-6"><input type="checkbox" id="chk-aceptar-6" data-check><span>Lo probé yo en la pantalla, al menos el caso principal.</span></label><button class="reiniciar" type="button" data-reiniciar>Desmarcar todo</button></div>
+<div class="lista"><h3>Antes de publicar</h3><label for="chk-publicar-0"><input type="checkbox" id="chk-publicar-0" data-check><span>El pull request tiene el chequeo de CI en verde.</span></label>
+<label for="chk-publicar-1"><input type="checkbox" id="chk-publicar-1" data-check><span>Las variables de entorno nuevas están cargadas en Vercel.</span></label>
+<label for="chk-publicar-2"><input type="checkbox" id="chk-publicar-2" data-check><span>Las migraciones nuevas están aplicadas, y en orden.</span></label>
+<label for="chk-publicar-3"><input type="checkbox" id="chk-publicar-3" data-check><span>Las tablas nuevas tienen RLS prendido y sus políticas.</span></label>
+<label for="chk-publicar-4"><input type="checkbox" id="chk-publicar-4" data-check><span>Los webhooks nuevos verifican la firma y no procesan dos veces.</span></label>
+<label for="chk-publicar-5"><input type="checkbox" id="chk-publicar-5" data-check><span>Sé cómo volver atrás si algo sale mal.</span></label><button class="reiniciar" type="button" data-reiniciar>Desmarcar todo</button></div></div>
+</section>
+<section class="parte" id="glosario" data-parte>
+<header class="parte-cab"><span class="parte-num">15</span><h2>Glosario</h2></header>
+<dl class="glosario"><div><dt>Acoplamiento</dt><dd>Cuánto depende una parte del código de los detalles de otra. Mientras menos, mejor.</dd></div>
+<div><dt>Cohesión</dt><dd>Cuánto tienen que ver entre sí las cosas que están en un mismo módulo. Mientras más, mejor.</dd></div>
+<div><dt>CI</dt><dd>Integración continua: pruebas que corren solas cada vez que se propone un cambio.</dd></div>
+<div><dt>Cláusula de guarda</dt><dd>Un if al principio de una función que corta y sale si algo no se cumple.</dd></div>
+<div><dt>Diff</dt><dd>La vista de qué líneas cambiaron entre una versión y otra.</dd></div>
+<div><dt>DRY</dt><dd>Don't Repeat Yourself: cada conocimiento del sistema, en un solo lugar.</dd></div>
+<div><dt>DTO</dt><dd>Un objeto armado con solo los datos que necesita quien lo recibe.</dd></div>
+<div><dt>Hook</dt><dd>Un comando que Claude Code ejecuta automáticamente en cierto momento, por ejemplo después de editar.</dd></div>
+<div><dt>Idempotente</dt><dd>Una operación que, repetida, da el mismo resultado que hecha una vez.</dd></div>
+<div><dt>IDOR</dt><dd>Acceder a un recurso ajeno cambiando su id, porque el sistema no verificó que fuera tuyo.</dd></div>
+<div><dt>Inyección</dt><dd>Meter una orden (SQL, un comando) adentro de un dato para que el sistema la ejecute.</dd></div>
+<div><dt>KISS</dt><dd>Keep It Simple: la solución más simple que funcione.</dd></div>
+<div><dt>Linter</dt><dd>Herramienta que revisa el código y marca errores típicos sin ejecutarlo.</dd></div>
+<div><dt>Migración</dt><dd>Archivo que describe un cambio en la estructura de la base, para aplicarlo en orden.</dd></div>
+<div><dt>Refactor</dt><dd>Cambiar cómo está escrito el código sin cambiar lo que hace.</dd></div>
+<div><dt>RLS</dt><dd>Row Level Security: reglas dentro de la base que deciden qué filas ve cada usuario.</dd></div>
+<div><dt>Server Action</dt><dd>Una función de Next.js que corre en el servidor y se llama desde un formulario o botón.</dd></div>
+<div><dt>SOLID</dt><dd>Cinco principios de diseño: responsabilidad única, abierto/cerrado, sustitución, interfaces chicas, inversión de dependencias.</dd></div>
+<div><dt>TDD</dt><dd>Escribir el test antes que el código.</dd></div>
+<div><dt>Transacción</dt><dd>Varios pasos que se hacen todos juntos o ninguno.</dd></div>
+<div><dt>UTC</dt><dd>La hora de referencia mundial, sin zona horaria. Las fechas se guardan así.</dd></div>
+<div><dt>Webhook</dt><dd>Un aviso que otro sistema le manda a tu app cuando pasa algo.</dd></div>
+<div><dt>XSS</dt><dd>Meter código que se ejecuta en el navegador de otros usuarios a través de un dato que la app muestra.</dd></div>
+<div><dt>YAGNI</dt><dd>You Aren't Gonna Need It: no construir cosas por las dudas.</dd></div>
+<div><dt>Zod</dt><dd>Librería de TypeScript para describir la forma de un dato y validarlo.</dd></div></dl>
+</section>
+<section class="parte" id="fuentes" data-parte>
+<header class="parte-cab"><span class="parte-num">16</span><h2>Fuentes</h2></header>
+<div class="parte-intro"><p>De acá sale lo que dice el manual. Lo que habla de herramientas está verificado contra su documentación oficial al 16 de octubre de 2026.</p></div>
+<ul class="fuentes"><li><a href="https://code.claude.com/docs/en/best-practices">Best practices de Claude Code</a> (Anthropic)</li><li><a href="https://code.claude.com/docs/en/hooks-guide">Guía de hooks de Claude Code</a> (Anthropic)</li><li><a href="https://code.claude.com/docs/en/memory">CLAUDE.md y memoria en Claude Code</a> (Anthropic)</li><li>Robert C. Martin, <em>Clean Code</em> (2008) y <em>Clean Architecture</em> (2017)</li><li>Martin Fowler, <em>Refactoring</em>, 2.ª edición (2018)</li><li>Andy Hunt y Dave Thomas, <em>The Pragmatic Programmer</em> (1999)</li><li>Kent Beck, <em>Test-Driven Development: By Example</em> (2002)</li><li>Gamma, Helm, Johnson y Vlissides, <em>Design Patterns</em> (1994)</li><li>Donald Knuth, "Structured Programming with go to Statements" (1974)</li><li>Jim Shore, "Fail Fast", <em>IEEE Software</em> (2004)</li><li><a href="https://martinfowler.com/articles/practical-test-pyramid.html">Ham Vocke, "The Practical Test Pyramid"</a> (2018)</li><li><a href="https://google.github.io/eng-practices/review/developer/small-cls.html">Google, Engineering Practices: Small CLs</a></li><li><a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a></li><li><a href="https://nextjs.org/docs/app/guides/data-security">Next.js, guía de seguridad de datos</a></li><li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase, Row Level Security</a></li><li><a href="https://www.postgresql.org/docs/current/datatype-datetime.html">PostgreSQL, tipos de fecha y hora</a></li><li><a href="https://www.mercadopago.com.ar/developers/es/docs/your-integrations/notifications/webhooks">Mercado Pago, webhooks</a></li><li><a href="https://docs.stripe.com/webhooks">Stripe, webhooks</a> y <a href="https://docs.stripe.com/currencies">monedas</a></li></ul>
+</section>
+    </main>
+  </div>
+</div>
+
+<footer class="pie">
+  <div class="envoltura">
+    <span>Manual de buen código · Atom · Versión del 16 de octubre de 2026</span>
+    <span>Lo que dice sobre herramientas está verificado contra su documentación oficial a esa fecha. Las reglas del bloque son la recomendación de Atom.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var normal = function (t) { return (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); };
+  var fichas = Array.prototype.slice.call(document.querySelectorAll(".ficha"));
+  var partes = Array.prototype.slice.call(document.querySelectorAll("[data-parte]"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var input = document.getElementById("buscar");
+  var mostrando = document.getElementById("mostrando");
+  var vacio = document.getElementById("vacio");
+  var resumen = document.getElementById("resumen");
+  fichas.forEach(function (f) { f._texto = normal(f.textContent); });
+
+  function filtrar() {
+    var q = normal(input.value.trim());
+    var activos = chips.filter(function (c) { return c.getAttribute("aria-pressed") === "true"; }).map(function (c) { return c.dataset.nivel; });
+    var filtrando = q !== "" || activos.length < 3;
+    var visibles = 0;
+    fichas.forEach(function (f) {
+      var ok = activos.indexOf(f.dataset.nivel) >= 0 && (q === "" || f._texto.indexOf(q) >= 0);
+      f.hidden = !ok;
+      if (ok) visibles++;
+    });
+    partes.forEach(function (p) {
+      var propias = p.querySelectorAll(".ficha");
+      var n = p.querySelectorAll(".ficha:not([hidden])").length;
+      p.hidden = filtrando && (propias.length === 0 || n === 0);
+      document.querySelectorAll('[data-cuenta="' + p.id + '"]').forEach(function (c) { c.textContent = n; });
+    });
+    if (resumen) resumen.hidden = filtrando;
+    vacio.hidden = visibles > 0;
+    mostrando.textContent = visibles + " de " + fichas.length + " conceptos";
+  }
+  input.addEventListener("input", filtrar);
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () {
+      c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      filtrar();
+    });
+  });
+
+  // copiar
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copiar]");
+    if (!b) return;
+    var caja = b.closest(".regla");
+    var texto = caja ? caja.querySelector("[data-texto]").textContent : b.closest(".cod").querySelector("code").textContent;
+    var listo = function () { var t = b.textContent; b.textContent = "Copiado"; setTimeout(function () { b.textContent = t; }, 1600); };
+    var seleccionar = function () {
+      var nodo = caja ? caja.querySelector("[data-texto]") : b.closest(".cod").querySelector("code");
+      var r = document.createRange(); r.selectNodeContents(nodo);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = "Seleccionado: Ctrl+C";
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(listo, seleccionar);
+      else seleccionar();
+    } catch (err) { seleccionar(); }
+  });
+
+  // índice: marcar la parte que se está leyendo
+  var enlaces = Array.prototype.slice.call(document.querySelectorAll(".indice [data-ir]"));
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (en.isIntersecting) {
+          enlaces.forEach(function (a) { a.classList.toggle("activo", a.dataset.ir === en.target.id); });
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    partes.forEach(function (p) { obs.observe(p); });
+  }
+  document.querySelectorAll(".indice-movil a").forEach(function (a) {
+    a.addEventListener("click", function () { a.closest("details").open = false; });
+  });
+
+  // listas de control: se recuerdan en este navegador
+  var clave = "manual-codigo-listas";
+  var guardado = {};
+  try { guardado = JSON.parse(localStorage.getItem(clave) || "{}"); } catch (e) { guardado = {}; }
+  document.querySelectorAll("[data-check]").forEach(function (c) {
+    if (guardado[c.id]) c.checked = true;
+    c.addEventListener("change", function () {
+      guardado[c.id] = c.checked;
+      try { localStorage.setItem(clave, JSON.stringify(guardado)); } catch (e) {}
+    });
+  });
+  document.querySelectorAll("[data-reiniciar]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.closest(".lista").querySelectorAll("[data-check]").forEach(function (c) { c.checked = false; guardado[c.id] = false; });
+      try { localStorage.setItem(clave, JSON.stringify(guardado)); } catch (e) {}
+    });
+  });
+})();
+</script>

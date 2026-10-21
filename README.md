@@ -57,6 +57,12 @@ skills/atom-buen-codigo/
 
 Claude lee el `SKILL.md` cuando va a escribir código, y cada archivo de `referencia/` solo cuando la tarea toca ese tema.
 
+## El manual, para leerlo vos
+
+La skill es para Claude. Si querés entender las reglas, en `manual.html` está el **Manual de buen código**: 71 fichas en 16 partes, cada una con un ejemplo mal y bien, buscador, filtro por nivel, listas de control y un glosario.
+
+Para abrirlo, entrá a [`manual.html`](manual.html), tocá el botón de descargar (**Download raw file**, arriba a la derecha) y abrí el archivo con tu navegador. No hace falta instalar nada.
+
 ## Adaptarla a tu proyecto
 
 Si tu proyecto usa otra tecnología, abrí el `SKILL.md` y cambiá lo que no aplique, o pedíselo a Claude: "adaptá la skill atom-buen-codigo a este proyecto". Si tu app no cobra, la parte de webhooks y pagos no molesta: Claude solo la lee cuando hace falta.
